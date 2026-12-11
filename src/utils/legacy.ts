@@ -16,8 +16,8 @@ import { findGuildUpgrade, getBoughtLevel, isGuildUpgradeMaxed } from './guildCa
 /** Farm tier a member needs before they can end a Legacy */
 export const LEGACY_FARM_TIER = 6;
 
-/** Upgrades that stay with their guild: their abilities spend the guild's currency */
-export const LEGACY_GUILD_ONLY: readonly string[] = ['growers_ritual_circles', 'preservers_rush_batch', 'engineers_overclock', 'merchants_hostile_takeover', 'merchants_insider_trading'];
+/** Upgrades that stay with their guild: they spend the guild's currency or help members only */
+export const LEGACY_GUILD_ONLY: readonly string[] = ['growers_ritual_circles', 'preservers_rush_batch', 'engineers_overclock', 'merchants_head_hunters', 'merchants_insider_trading'];
 
 /** No Legacy ended yet */
 export const EMPTY_LEGACY: LegacyRecord = { count: 0, keptLevels: {}, keptUnlocks: [], history: [] };

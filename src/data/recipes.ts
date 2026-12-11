@@ -672,6 +672,271 @@ export const INITIAL_RECIPES: RecipeConfig[] = [
     experienceRequired: 100000,
     requiredGuildUpgrade: 'preservers_cellar_recipes',
     category: 'gourmet'
+  },
+
+  // ===== FRUIT RECIPES (Fruit Cultivation, Growers Guild) =====
+  // Appear once Fruit Cultivation is owned, bought as a Grower or kept from a Legacy, then unlock
+  // with canning experience. Margins match the vegetable recipes: about 1.7x the raw fruit for one
+  // fruit, 1.8x for mixes and 2.2x for the five-fruit Gourmet. Their Better Seeds come from the
+  // fruits' average level; recipes with fruit and vegetables use the average of both.
+
+  // ONE FRUIT
+  {
+    id: 'fruit_strawberry_jam',
+    name: 'Strawberry Jam',
+    description: 'Bright red jam, cooked down from sun-ripe berries.',
+    ingredients: [{ veggieName: 'Strawberry', quantity: 3 }],
+    baseProcessingTime: 45,
+    baseSalePrice: 75, // Raw: 3 x $15 = $45
+    experienceRequired: 10000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_blueberry_preserves',
+    name: 'Blueberry Preserves',
+    description: 'Whole blueberries kept in their own deep purple syrup.',
+    ingredients: [{ veggieName: 'Blueberry', quantity: 3 }],
+    baseProcessingTime: 50,
+    baseSalePrice: 125, // Raw: 3 x $25 = $75
+    experienceRequired: 12000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_raspberry_jam',
+    name: 'Raspberry Jam',
+    description: 'Tart and sweet, seeds and all.',
+    ingredients: [{ veggieName: 'Raspberry', quantity: 3 }],
+    baseProcessingTime: 55,
+    baseSalePrice: 200, // Raw: 3 x $40 = $120
+    experienceRequired: 15000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_blackberry_jelly',
+    name: 'Blackberry Jelly',
+    description: 'Strained clear and set firm. The bramble scratches were worth it.',
+    ingredients: [{ veggieName: 'Blackberry', quantity: 3 }],
+    baseProcessingTime: 60,
+    baseSalePrice: 325, // Raw: 3 x $65 = $195
+    experienceRequired: 18000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_applesauce',
+    name: 'Applesauce',
+    description: 'Smooth, a little cinnamon, and good with everything.',
+    ingredients: [{ veggieName: 'Apple', quantity: 3 }],
+    baseProcessingTime: 70,
+    baseSalePrice: 500, // Raw: 3 x $100 = $300
+    experienceRequired: 22000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_spiced_pears',
+    name: 'Spiced Pear Halves',
+    description: 'Pear halves poached with cloves and a stick of cinnamon.',
+    ingredients: [{ veggieName: 'Pear', quantity: 3 }],
+    baseProcessingTime: 80,
+    baseSalePrice: 750, // Raw: 3 x $150 = $450
+    experienceRequired: 26000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_peach_slices',
+    name: 'Peach Slices in Syrup',
+    description: 'Golden slices in light syrup, a taste of summer in midwinter.',
+    ingredients: [{ veggieName: 'Peach', quantity: 3 }],
+    baseProcessingTime: 90,
+    baseSalePrice: 1125, // Raw: 3 x $225 = $675
+    experienceRequired: 30000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_plum_butter',
+    name: 'Plum Butter',
+    description: 'Plums cooked low and slow until thick enough to spread.',
+    ingredients: [{ veggieName: 'Plum', quantity: 3 }],
+    baseProcessingTime: 100,
+    baseSalePrice: 1750, // Raw: 3 x $350 = $1,050
+    experienceRequired: 35000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_cherry_pie_filling',
+    name: 'Cherry Pie Filling',
+    description: 'Pitted cherries, thick and glossy, ready for a crust.',
+    ingredients: [{ veggieName: 'Cherry', quantity: 3 }],
+    baseProcessingTime: 110,
+    baseSalePrice: 2750, // Raw: 3 x $550 = $1,650
+    experienceRequired: 40000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_watermelon_rind_pickles',
+    name: 'Watermelon Rind Pickles',
+    description: 'Nothing wasted: the rinds become sweet, crisp pickles.',
+    ingredients: [{ veggieName: 'Watermelon', quantity: 3 }],
+    baseProcessingTime: 120,
+    baseSalePrice: 4250, // Raw: 3 x $850 = $2,550
+    experienceRequired: 45000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+
+  // FRUIT MIXES
+  {
+    id: 'fruit_mixed_berry_jam',
+    name: 'Mixed Berry Jam',
+    description: 'Every berry on the farm in one jar.',
+    ingredients: [
+      { veggieName: 'Strawberry', quantity: 2 },
+      { veggieName: 'Blueberry', quantity: 2 },
+      { veggieName: 'Raspberry', quantity: 2 },
+      { veggieName: 'Blackberry', quantity: 2 }
+    ],
+    baseProcessingTime: 150,
+    baseSalePrice: 520, // Raw: 30+50+80+130 = $290
+    experienceRequired: 25000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
+  },
+  {
+    id: 'fruit_orchard_compote',
+    name: 'Orchard Compote',
+    description: 'Apples, pears, peaches and plums stewed together.',
+    ingredients: [
+      { veggieName: 'Apple', quantity: 2 },
+      { veggieName: 'Pear', quantity: 2 },
+      { veggieName: 'Peach', quantity: 2 },
+      { veggieName: 'Plum', quantity: 2 }
+    ],
+    baseProcessingTime: 180,
+    baseSalePrice: 2950, // Raw: 200+300+450+700 = $1,650
+    experienceRequired: 45000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
+  },
+  {
+    id: 'fruit_summer_cocktail',
+    name: 'Summer Fruit Cocktail',
+    description: 'Berries, stone fruit and melon, diced and packed in juice.',
+    ingredients: [
+      { veggieName: 'Strawberry', quantity: 2 },
+      { veggieName: 'Blueberry', quantity: 2 },
+      { veggieName: 'Peach', quantity: 2 },
+      { veggieName: 'Cherry', quantity: 2 },
+      { veggieName: 'Watermelon', quantity: 2 }
+    ],
+    baseProcessingTime: 240,
+    baseSalePrice: 7300, // Raw: 30+50+450+1100+1700 = $3,330
+    experienceRequired: 70000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'gourmet'
+  },
+
+  // FRUIT WITH HONEY
+  {
+    id: 'fruit_honeyed_berry_medley',
+    name: 'Honeyed Berry Medley',
+    description: 'Three berries folded into golden honey.',
+    ingredients: [
+      { veggieName: 'Strawberry', quantity: 2 },
+      { veggieName: 'Blueberry', quantity: 2 },
+      { veggieName: 'Raspberry', quantity: 2 }
+    ],
+    honeyRequirement: { regular: 0, golden: 1 },
+    tier: 'tier2',
+    baseProcessingTime: 90,
+    baseSalePrice: 400, // Raw: 30+50+80 = $160, plus Golden Honey
+    honeyCollectedRequired: 20,
+    experienceRequired: 28000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
+  },
+  {
+    id: 'fruit_honey_peach_preserves',
+    name: 'Honey Peach Preserves',
+    description: 'Peaches put up in golden honey instead of sugar.',
+    ingredients: [{ veggieName: 'Peach', quantity: 3 }],
+    honeyRequirement: { regular: 0, golden: 1 },
+    tier: 'tier3',
+    baseProcessingTime: 100,
+    baseSalePrice: 1350, // Raw: 3 x $225 = $675, plus Golden Honey
+    honeyCollectedRequired: 40,
+    experienceRequired: 38000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+  {
+    id: 'fruit_golden_cherry_conserve',
+    name: 'Golden Cherry Conserve',
+    description: 'Dark cherries in a golden honey glaze. Fit for a fair ribbon.',
+    ingredients: [{ veggieName: 'Cherry', quantity: 3 }],
+    honeyRequirement: { regular: 0, golden: 1 },
+    tier: 'tier4',
+    baseProcessingTime: 120,
+    baseSalePrice: 3300, // Raw: 3 x $550 = $1,650, plus Golden Honey
+    honeyCollectedRequired: 60,
+    experienceRequired: 48000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'simple'
+  },
+
+  // FRUIT WITH VEGETABLES
+  {
+    id: 'fruit_apple_chutney',
+    name: 'Apple Chutney',
+    description: 'Apples, onions and a little pepper, sweet and sharp.',
+    ingredients: [
+      { veggieName: 'Apple', quantity: 3 },
+      { veggieName: 'Onions', quantity: 2 },
+      { veggieName: 'Peppers', quantity: 1 }
+    ],
+    baseProcessingTime: 110,
+    baseSalePrice: 590, // Raw: 300+20+7 = $327
+    experienceRequired: 30000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
+  },
+  {
+    id: 'fruit_peach_salsa',
+    name: 'Peach Salsa',
+    description: 'Peaches and tomatoes with onion and a kick of pepper.',
+    ingredients: [
+      { veggieName: 'Peach', quantity: 2 },
+      { veggieName: 'Tomatoes', quantity: 2 },
+      { veggieName: 'Onions', quantity: 1 },
+      { veggieName: 'Peppers', quantity: 1 }
+    ],
+    baseProcessingTime: 120,
+    baseSalePrice: 860, // Raw: 450+12+10+7 = $479
+    experienceRequired: 35000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
+  },
+  {
+    id: 'fruit_watermelon_relish',
+    name: 'Watermelon Cucumber Relish',
+    description: 'Cool melon and cucumber with a bite of onion.',
+    ingredients: [
+      { veggieName: 'Watermelon', quantity: 2 },
+      { veggieName: 'Cucumbers', quantity: 3 },
+      { veggieName: 'Onions', quantity: 1 }
+    ],
+    baseProcessingTime: 140,
+    baseSalePrice: 3100, // Raw: 1700+15+10 = $1,725
+    experienceRequired: 50000,
+    requiredGuildUpgrade: 'growers_fruit_cultivation',
+    category: 'complex'
   }
 ];
 

@@ -8,8 +8,7 @@ import {
   GUILD_TOKEN_SOURCES,
   GUILDS,
   GUILDS_UNLOCK_TIER,
-  RECIPE_MASTERY_STAGES,
-  RUSH_BATCH_MIN_COST
+  RECIPE_MASTERY_STAGES
 } from '../data/guildData';
 
 /** Soft cap multiplier for pre-commitment upgrades (50% effectiveness) */
@@ -181,6 +180,19 @@ export function getGrowersManualHarvestBonus(guildState: GuildState): number {
   return 1;
 }
 
+/** Natural Purity: committed Growers' raw crops sell for this much more */
+export const NATURAL_PURITY_BONUS = 0.25;
+
+/** Sigils one manual harvest earns, self-harvests included: 1, and 1 more per level of Harvest Offerings */
+export function getSigilsPerHarvest(guildState: GuildState): number {
+  return 1 + getUpgradeLevel(guildState, 'growers_harvest_offerings');
+}
+
+/** Wildflower Borders: added crops from every harvest, by hand or by machine. 0.1 means +10% */
+export function getWildflowerYieldBonus(guildState: GuildState): number {
+  return levelEffect(guildState, 'growers_wildflower_borders');
+}
+
 /** Chance a manual harvest is a Blessed Crop (double yield), for each level of Soilbound Pact */
 const BLESSED_CROP_CHANCE = 0.05;
 
@@ -208,15 +220,17 @@ export function paysHarvestCurrency(guildState: GuildState, farmTier: number): b
 }
 
 /**
- * Guild currency for manual harvests (self-harvests included): a Sigil each for committed
- * Growers, Guild Tokens before a guild is chosen, nothing for members of other guilds
+ * Guild currency for manual harvests (self-harvests included): Sigils for committed Growers,
+ * 1 each and more with Harvest Offerings, Guild Tokens before a guild is chosen, nothing for
+ * members of other guilds
  */
 export function awardHarvestCurrency(guildState: GuildState, count: number, farmTier: number): GuildState {
   if (count <= 0 || !paysHarvestCurrency(guildState, farmTier)) return guildState;
   if (guildState.committedGuild === 'growers') {
+    const sigils = count * getSigilsPerHarvest(guildState);
     return {
       ...guildState,
-      guildCurrencies: { ...guildState.guildCurrencies, growers: guildState.guildCurrencies.growers + count }
+      guildCurrencies: { ...guildState.guildCurrencies, growers: guildState.guildCurrencies.growers + sigils }
     };
   }
   return awardGuildTokens(guildState, 'manualHarvest', count, farmTier);
@@ -373,8 +387,12 @@ export function hasPantryLock(guildState: GuildState): boolean {
   return owns(guildState, 'preservers_pantry_lock');
 }
 
-/** Raw crop sale price multiplier: committed Preservers sell raw crops for less */
+/**
+ * Raw crop sale price multiplier: committed Growers sell raw crops for more (Natural Purity),
+ * committed Preservers for less (Processing Focus)
+ */
 export function getRawCropPriceMultiplier(guildState: GuildState): number {
+  if (isCommittedTo(guildState, 'growers')) return 1 + NATURAL_PURITY_BONUS;
   return isCommittedTo(guildState, 'preservers') ? 1 - PROCESSING_FOCUS_PENALTY : 1;
 }
 
@@ -394,11 +412,6 @@ export function getRecipeValueMultiplier(
     + getMerchantsJarValueBonus(guildState);
   return getGrowerCanningProfitMultiplier(guildState) * getStandardGradeJarMultiplier(guildState) * (1 + bonus)
     * getHotTipMultiplier(guildState);
-}
-
-/** Wax Seals one Rush Batch costs */
-export function getRushBatchCost(runningBatches: number): number {
-  return Math.max(RUSH_BATCH_MIN_COST, runningBatches);
 }
 
 /** Finished canning batches, for Wax Seals */
@@ -711,7 +724,7 @@ export function hasFutures(guildState: GuildState | undefined): boolean {
   return !!guildState && owns(guildState, 'merchants_futures');
 }
 
-/** Whether Hostile Takeover is owned; it stays with the guild at a Legacy */
+/** Whether Hostile Takeover is owned, bought or kept from a Legacy. Kept, it works in any guild */
 export function hasHostileTakeover(guildState: GuildState | undefined): boolean {
   return !!guildState && owns(guildState, 'merchants_hostile_takeover');
 }
@@ -751,7 +764,8 @@ export function applyGuildPriceBonuses(
   guildState: GuildState,
   applyQualityBonus: boolean = false
 ): number {
-  // Apply percentage bonuses, the Preservers' raw crop penalty and the Engineers' Standard Grade
+  // Apply percentage bonuses, the Growers' Natural Purity or the Preservers' raw crop penalty,
+  // and the Engineers' Standard Grade
   const percentBonus = getGuildCropPriceBonus(guildState);
   let price = basePrice * (1 + percentBonus) * getRawCropPriceMultiplier(guildState) * getStandardGradeCropMultiplier(guildState);
   
@@ -788,10 +802,11 @@ export function getGuildGrowthMultiplier(guildState: GuildState): number {
 }
 
 /**
- * Get total bee yield bonus to add from guilds
+ * Added crops from every harvest from guilds: the Growers' Pollen Harmony and Wildflower
+ * Borders. Kept Wildflower Borders levels count in any guild. 0.1 means +10%
  */
 export function getGuildBeeYieldBonus(guildState: GuildState): number {
-  return getGrowersBeePollinationBonus(guildState);
+  return getGrowersBeePollinationBonus(guildState) + getWildflowerYieldBonus(guildState);
 }
 
 // =============================================================================

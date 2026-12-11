@@ -142,6 +142,7 @@ describe('the Kitchen', () => {
 
     expect(filters.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
     expect(filters.queryByRole('button', { name: 'Cellar' })).not.toBeInTheDocument();
+    expect(filters.queryByRole('button', { name: 'Fruit' })).not.toBeInTheDocument();
     await user.click(filters.getByRole('button', { name: 'Honey' }));
     expect(props.onRecipeFilterChange).toHaveBeenCalledWith('honey');
   });
@@ -151,6 +152,15 @@ describe('the Kitchen', () => {
 
     expect(within(screen.getByRole('group', { name: 'Recipe categories' })).getByRole('button', { name: 'Cellar' })).toBeInTheDocument();
     expect(within(recipeRow('Dilly Beans')).getByText('Cellar')).toBeInTheDocument();
+  });
+
+  it('shows fruit recipes with a Fruit filter of their own, and no Cellar tag or filter', () => {
+    renderKitchen({ canningState: kitchen({ recipes: recipesFrom(['canned_radish', 'fruit_strawberry_jam']) }) });
+    const filters = within(screen.getByRole('group', { name: 'Recipe categories' }));
+
+    expect(filters.getByRole('button', { name: 'Fruit' })).toBeInTheDocument();
+    expect(filters.queryByRole('button', { name: 'Cellar' })).not.toBeInTheDocument();
+    expect(within(recipeRow('Strawberry Jam')).queryByText('Cellar')).not.toBeInTheDocument();
   });
 
   it('shows Recipe Mastery ribbons with the Family Cookbook', () => {

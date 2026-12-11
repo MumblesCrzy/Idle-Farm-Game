@@ -246,6 +246,41 @@ describe('Toast', () => {
     expect(mockOnClose).toHaveBeenCalledTimes(1)
   })
 
+  it('still closes when the parent re-renders with a new onClose every tick', () => {
+    const closed = vi.fn()
+    const props = { message: 'Holiday Tip! +5 Cheer', visible: true, duration: 3000 }
+    const { rerender } = render(<Toast {...props} onClose={() => closed()} />)
+
+    // The game re-renders several times a second, each time with a fresh arrow
+    for (let tick = 0; tick < 30; tick++) {
+      act(() => {
+        vi.advanceTimersByTime(100)
+      })
+      rerender(<Toast {...props} onClose={() => closed()} />)
+    }
+
+    expect(closed).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts the time again when a new message replaces the old one', () => {
+    const closed = vi.fn()
+    const { rerender } = render(<Toast message="First tip" visible={true} duration={3000} onClose={closed} />)
+
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    rerender(<Toast message="Second tip" visible={true} duration={3000} onClose={closed} />)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(closed).not.toHaveBeenCalled()
+
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(closed).toHaveBeenCalledTimes(1)
+  })
+
   it('should have correct CSS classes', () => {
     const { container } = render(
       <Toast

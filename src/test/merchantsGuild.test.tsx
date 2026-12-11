@@ -99,7 +99,8 @@ describe('the Merchants in the guild list', () => {
 describe('crop prices', () => {
   it('are 15% higher for members, with Markup', () => {
     expect(applyGuildPriceBonuses(100, merchant())).toBeCloseTo(115);
-    expect(applyGuildPriceBonuses(100, grower)).toBeCloseTo(100);
+    // A Grower gets no Markup, only their own Natural Purity
+    expect(applyGuildPriceBonuses(100, grower)).toBeCloseTo(125);
   });
 
   it('get half of Haggling while sampling, and all of it and Shrewd Bargaining once joined', () => {
@@ -238,6 +239,11 @@ describe('Head Hunters', () => {
     expect(getRehirePriceMultiplier(merchant({ merchants_head_hunters: 1 }))).toBe(0.5);
     expect(getRehirePriceMultiplier(merchant())).toBe(1);
   });
+
+  it('stay with the guild at a Legacy, since Payroll is for members', () => {
+    const keepable = legacyKeepableUnlocks(merchant({ merchants_head_hunters: 1, merchants_futures: 1 })).map(upgrade => upgrade.id);
+    expect(keepable).toEqual(['merchants_futures']);
+  });
 });
 
 describe('Futures', () => {
@@ -283,12 +289,18 @@ describe('Futures', () => {
 });
 
 describe('Hostile Takeover', () => {
-  it('costs ten times the larger farm, is counted, and stays with the guild at a Legacy', () => {
+  it('costs ten times the larger farm, is counted, and can be kept at a Legacy', () => {
     expect(getHostileTakeoverPrice(37_080)).toBe(370_800);
     expect(recordTakeover(recordTakeover(merchant())).takeovers).toBe(2);
     expect(hasHostileTakeover(merchant({ merchants_hostile_takeover: 1 }))).toBe(true);
     const keepable = legacyKeepableUnlocks(merchant({ merchants_hostile_takeover: 1, merchants_futures: 1 })).map(upgrade => upgrade.id);
-    expect(keepable).toEqual(['merchants_futures']);
+    expect(keepable).toEqual(['merchants_futures', 'merchants_hostile_takeover']);
+  });
+
+  it('works in any guild once kept from a Legacy', () => {
+    const kept = { count: 1, keptLevels: {}, keptUnlocks: ['merchants_hostile_takeover'], history: [] };
+    expect(hasHostileTakeover(grower)).toBe(false);
+    expect(hasHostileTakeover({ ...grower, legacy: kept })).toBe(true);
   });
 });
 

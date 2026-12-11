@@ -29,6 +29,10 @@ import {
   getGrowersGrowthBonus,
   getGrowersManualHarvestBonus,
   getGrowersPriceBonus,
+  getGuildBeeYieldBonus,
+  getRawCropPriceMultiplier,
+  getSigilsPerHarvest,
+  getWildflowerYieldBonus,
   getGuildKnowledgeMultiplier,
   getHotTipMultiplier,
   getMerchantsCropPriceBonus,
@@ -85,11 +89,17 @@ interface GrowingTabProps {
 /** Growers Guild bonuses, shown while committed to the guild */
 const GrowersBonuses: FC<{ guildState: GuildState }> = ({ guildState }) => {
   const growthBonus = getGrowersGrowthBonus(guildState);
-  const priceBonus = getGrowersPriceBonus(guildState);
+  const upgradePriceBonus = getGrowersPriceBonus(guildState);
+  // Natural Purity multiplies the upgrades' bonus on raw crops
+  const purity = getRawCropPriceMultiplier(guildState) - 1;
+  const priceBonus = (1 + upgradePriceBonus) * (1 + purity) - 1;
   const manualBonus = getGrowersManualHarvestBonus(guildState);
+  const sigilsPerHarvest = getSigilsPerHarvest(guildState);
   const blessedChance = getBlessedCropChance(guildState);
   const selfHarvestChance = getSelfHarvestChance(guildState);
-  const beeBonus = getGrowersBeePollinationBonus(guildState);
+  const pollen = getGrowersBeePollinationBonus(guildState);
+  const wildflowers = getWildflowerYieldBonus(guildState);
+  const yieldBonus = getGuildBeeYieldBonus(guildState);
 
   return (
     <div className={styles.guildBonuses} role="group" aria-label="Growers Guild bonuses">
@@ -98,10 +108,20 @@ const GrowersBonuses: FC<{ guildState: GuildState }> = ({ guildState }) => {
         <span className={styles.chip} title="Growth Speed Bonus from Guild Upgrades">+{Math.round(growthBonus * 100)}% Growth</span>
       )}
       {priceBonus > 0 && (
-        <span className={styles.chip} title="Sale Price Bonus from Guild Upgrades">+{Math.round(priceBonus * 100)}% Price</span>
+        <span
+          className={styles.chip}
+          title={`Raw crop price: Natural Purity +${Math.round(purity * 100)}%, times guild upgrades +${Math.round(upgradePriceBonus * 100)}%`}
+        >
+          +{Math.round(priceBonus * 100)}% Price
+        </span>
       )}
       {manualBonus > 0 && (
-        <span className={styles.chip} title="Manual Harvest Bonus">+{manualBonus} Manual</span>
+        <span
+          className={styles.chip}
+          title={`Each manual harvest: +${manualBonus} crop and ${sigilsPerHarvest} Sigil${sigilsPerHarvest === 1 ? '' : 's'}`}
+        >
+          +{manualBonus} Manual
+        </span>
       )}
       {selfHarvestChance > 0 && (
         <span
@@ -111,8 +131,13 @@ const GrowersBonuses: FC<{ guildState: GuildState }> = ({ guildState }) => {
           {Math.round(selfHarvestChance * 100)}% Self-harvest
         </span>
       )}
-      {beeBonus > 0 && (
-        <span className={styles.chip} title="Bee Pollination Synergy">+{Math.round(beeBonus * 100)}% Bees</span>
+      {yieldBonus > 0 && (
+        <span
+          className={styles.chip}
+          title={`More crops from every harvest: Pollen Harmony +${Math.round(pollen * 100)}%${wildflowers > 0 ? `, Wildflower Borders +${Math.round(wildflowers * 100)}%` : ''}`}
+        >
+          +{Math.round(yieldBonus * 100)}% Crops
+        </span>
       )}
     </div>
   );

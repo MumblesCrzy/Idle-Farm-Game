@@ -183,7 +183,7 @@ export interface GameState {
   farmTier: number;
   setFarmTier: React.Dispatch<React.SetStateAction<number>>;
   handleBuyLargerFarm: () => void;
-  /** A Merchant's Hostile Takeover: the next farm, keeping everything */
+  /** Hostile Takeover, bought as a Merchant or kept from a Legacy: the next farm, keeping everything */
   handleHostileTakeover: () => void;
   
   // Progression Tracking
@@ -234,7 +234,7 @@ export interface BaseTabProps {
 
 export type InfoCategory = 'seasons' | 'farm' | 'veggies' | 'upgrades' | 'autopurchase' | 'canning' | 'christmas' | 'pumpkin' | 'spring' | 'summer' | 'bees' | 'guilds';
 
-export type RecipeFilter = 'all' | 'simple' | 'complex' | 'gourmet' | 'honey' | 'cellar';
+export type RecipeFilter = 'all' | 'simple' | 'complex' | 'gourmet' | 'honey' | 'cellar' | 'fruit';
 export type RecipeSort = 'name' | 'profit' | 'time' | 'difficulty';
 
 // ============================================================================

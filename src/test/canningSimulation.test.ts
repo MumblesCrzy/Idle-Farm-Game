@@ -102,7 +102,7 @@ describe('getBatchRewards', () => {
     expect(rewards).toEqual({ money: 10, knowledge: 4, experience: 20, items: 2, prize: false });
   });
 
-  it('raises the price with Family Recipe and the ingredients\' Better Seeds', () => {
+  it('raises the price with Family Recipe and the farm\'s Better Seeds', () => {
     const seeded = [{ name: 'Radish', stash: 0, betterSeedsLevel: 2 }];
     expect(getBatchRewards(radish, false, [upgrade('canning_efficiency', 1.2)], seeded, false, undefined, () => 0.99).money)
       .toBeCloseTo(5 * 1.2 * 1.25 ** 2);

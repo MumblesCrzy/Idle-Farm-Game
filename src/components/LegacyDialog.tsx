@@ -26,14 +26,14 @@ const GUILD_ONLY_NOTES: Record<string, string> = {
   growers: 'Ritual Circles stays with the Growers: Ritual Harvest spends Sigils',
   preservers: 'Rush Batch stays with the Preservers: it spends Wax Seals',
   engineers: 'Overclock stays with the Engineers: only members get Tune-Ups from Stanley',
-  merchants: "Hostile Takeover and Insider Trading stay with the Merchants: the larger farm's reset comes back after a Legacy, and Ferdinand visits members only"
+  merchants: 'Head Hunters and Insider Trading stay with the Merchants: Payroll is for members, and Ferdinand visits members only'
 };
 
 /** One line under each unlock, in plain words */
 const UNLOCK_NOTES: Record<string, string> = {
   growers_verdant_glyphs: 'Every Fertilizer upgrade keeps its +25%',
   growers_whispers_of_seed: 'Crops keep selling for 10× in any guild',
-  growers_fruit_cultivation: 'The 10 fruit crops stay open',
+  growers_fruit_cultivation: 'The 10 fruit crops and their recipes stay open',
   growers_soilbound_pact: 'Crops keep harvesting themselves, in any guild but the Engineers',
   preservers_cellar_recipes: 'The 10 Cellar recipes stay open, in any guild',
   preservers_family_cookbook: 'Recipe Mastery ribbons keep paying',
@@ -44,8 +44,8 @@ const UNLOCK_NOTES: Record<string, string> = {
   engineers_sound_dampers: 'Only matters if you rejoin the Engineers: their bees lose less honey',
   engineers_night_shift: 'Time away keeps counting up to 12 hours, in any guild',
   merchants_additives: 'Recipes keep needing one fewer of each crop, in any guild',
-  merchants_head_hunters: 'Only matters if you rejoin the Merchants: Payroll is for members',
   merchants_futures: 'The Merchant keeps selling while you are away, in any guild',
+  merchants_hostile_takeover: 'Larger farms stay yours to take over for ten times the price, keeping everything, in any guild',
   merchants_golden_parachute: 'Every Legacy you end carries a tenth of your money into the next'
 };
 

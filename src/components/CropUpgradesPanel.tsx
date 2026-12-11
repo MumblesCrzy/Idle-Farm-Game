@@ -22,7 +22,7 @@ import { AUTO_PURCHASER_CYCLE_DAYS, veggieSeasonBonuses } from '../config/gameCo
 import { getHarvesterInterval } from '../utils/gameLoopProcessors';
 import { glideFill, useGlide } from '../hooks/useGlide';
 import { machineSpeed } from '../utils/stanley';
-import { getAutoBuyerPriceMultiplier, getGuildCropPriceBonus, getHotTipMultiplier, getStandardGradeCropMultiplier, getWholesalePriceMultiplier, hasFactoryFittedHarvesters, hasWhispersOfSeed } from '../utils/guildCalculations';
+import { getAutoBuyerPriceMultiplier, getGuildCropPriceBonus, getHotTipMultiplier, getRawCropPriceMultiplier, getStandardGradeCropMultiplier, getWholesalePriceMultiplier, hasFactoryFittedHarvesters, hasWhispersOfSeed } from '../utils/guildCalculations';
 import styles from './CropUpgradesPanel.module.css';
 
 type FormatNumber = (num: number, decimalPlaces?: number) => string;
@@ -227,6 +227,13 @@ const CropUpgradesPanel: FC<CropUpgradesPanelProps> = memo(({
   const priceParts = [`$${formatNumber(crop.salePrice, 2)} base`];
   if (guildPriceBonus > 0) {
     priceParts.push(`× ${formatNumber(1 + guildPriceBonus, 2)} guild (+${Math.round(guildPriceBonus * 100)}%)`);
+  }
+  // The Growers' Natural Purity, or the Preservers' Processing Focus
+  const rawMultiplier = guildState ? getRawCropPriceMultiplier(guildState) : 1;
+  if (rawMultiplier > 1) {
+    priceParts.push(`× ${formatNumber(rawMultiplier, 2)} Natural Purity (+${Math.round((rawMultiplier - 1) * 100)}%)`);
+  } else if (rawMultiplier < 1) {
+    priceParts.push(`× ${formatNumber(rawMultiplier, 2)} Processing Focus (-${Math.round((1 - rawMultiplier) * 100)}%)`);
   }
   if (guildState && hasWhispersOfSeed(guildState)) {
     priceParts.push('× 10 Whispers of the Seed');

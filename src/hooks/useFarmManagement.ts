@@ -54,7 +54,7 @@ export interface UseFarmManagementReturn {
    * - Increases farm tier and farm cost
    */
   handleBuyLargerFarm: () => void;
-  /** A Merchant's Hostile Takeover: the next farm, keeping everything */
+  /** Hostile Takeover, bought as a Merchant or kept from a Legacy: the next farm, keeping everything */
   handleHostileTakeover: () => void;
 }
 
@@ -195,7 +195,7 @@ export function useFarmManagement(deps: UseFarmManagementDeps): UseFarmManagemen
   ]);
 
   /**
-   * Hostile Takeover, for Merchants who own it: the next Farm Tier and its larger max plots,
+   * Hostile Takeover, bought as a Merchant or kept from a Legacy: the next Farm Tier and its larger max plots,
    * by the same rule as a larger farm, at ten times the price. Crops, upgrades, auto-buyers,
    * experience, the farm upgrades and the day all stay.
    */

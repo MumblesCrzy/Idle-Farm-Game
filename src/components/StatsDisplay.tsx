@@ -1,4 +1,4 @@
-import { memo, type FC } from 'react';
+import { memo, useCallback, useState, type FC } from 'react';
 import type { Veggie } from '../types/game';
 import type { GuildState } from '../types/guilds';
 import { GUILDS, GUILDS_UNLOCK_TIER } from '../data/guildData';
@@ -6,6 +6,7 @@ import { getSeasonImage, getWeatherImage, ICON_PLOTS, ICON_MONEY, ICON_KNOWLEDGE
 import { tuneUpLeft } from '../utils/stanley';
 import { getHostileTakeoverPrice, getHotTipLeft, isCommittedTo, isMerchant } from '../utils/guildCalculations';
 import EventArt from './EventArt';
+import LargerFarmWarning from './LargerFarmWarning';
 import { PUMPKIN_ART } from '../data/pumpkinEventData';
 import { SPRING_ART } from '../data/springEventData';
 import { SUMMER_ART } from '../data/summerEventData';
@@ -27,7 +28,7 @@ interface StatsDisplayProps {
   farmCost: number;
   farmTier: number;
   handleBuyLargerFarm: () => void;
-  /** A Merchant's Hostile Takeover, once owned: it leads the Larger Farm row */
+  /** Hostile Takeover, once bought or kept from a Legacy: it leads the Larger Farm row */
   handleHostileTakeover?: () => void;
   holidayCheer?: number; // Optional: only shown during Christmas event
   isChristmasEventActive?: boolean;
@@ -86,6 +87,17 @@ const StatsDisplay: FC<StatsDisplayProps> = memo(({
   const nextMaxPlots = Math.min(maxPlots + Math.floor(experience / 100), maxPlots * 2);
   const nextPlotsCapped = maxPlots + Math.floor(experience / 100) > maxPlots * 2;
   const takeoverPrice = getHostileTakeoverPrice(farmCost);
+  // A larger farm that adds no plots asks first: the player can still buy it anyway
+  const [showNoNewPlots, setShowNoNewPlots] = useState(false);
+  const closeNoNewPlots = useCallback(() => setShowNoNewPlots(false), []);
+  const buyLargerFarm = () => {
+    if (nextMaxPlots <= maxPlots) setShowNoNewPlots(true);
+    else handleBuyLargerFarm();
+  };
+  const buyLargerFarmAnyway = () => {
+    setShowNoNewPlots(false);
+    handleBuyLargerFarm();
+  };
 
   return (
     <>
@@ -230,7 +242,7 @@ const StatsDisplay: FC<StatsDisplayProps> = memo(({
             </button>
             <button
               type="button"
-              onClick={handleBuyLargerFarm}
+              onClick={buyLargerFarm}
               disabled={money < farmCost}
               className={styles.plainFarmButton}
               aria-label="Buy Larger Farm"
@@ -241,7 +253,7 @@ const StatsDisplay: FC<StatsDisplayProps> = memo(({
           </>
         ) : totalPlotsUsed >= maxPlots ? (
           <button
-            onClick={handleBuyLargerFarm}
+            onClick={buyLargerFarm}
             disabled={money < farmCost}
             className={styles.farmUpgradeButton}
             aria-label="Buy Larger Farm"
@@ -266,6 +278,19 @@ const StatsDisplay: FC<StatsDisplayProps> = memo(({
           </p>
         )}
       </div>
+
+      {showNoNewPlots && (
+        <LargerFarmWarning
+          maxPlots={maxPlots}
+          experience={experience}
+          farmCost={farmCost}
+          farmTier={farmTier}
+          canAfford={money >= farmCost}
+          onCancel={closeNoNewPlots}
+          onBuyAnyway={buyLargerFarmAnyway}
+          formatNumber={formatNumber}
+        />
+      )}
     </>
   );
 });

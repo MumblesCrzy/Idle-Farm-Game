@@ -1,0 +1,96 @@
+/* The same farm colors as the End Legacy dialog */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 6, 4, 0.6);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 460px;
+  max-width: 100%;
+  padding: 20px 24px;
+  border: 2px solid #6b3410;
+  border-radius: 14px;
+  background: #2b1d14;
+  color: #f3e6d4;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  text-align: left;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 22px;
+  color: #f5ca84;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.body p {
+  margin: 0;
+}
+
+.hint {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  color: #d9c7b5;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cancel,
+.confirm {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel {
+  border: 1px solid #8c7560;
+  background: transparent;
+  color: #f3e6d4;
+}
+
+.confirm {
+  border: 0;
+  background: #aa1f22;
+  color: #fff;
+}
+
+.confirm:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.confirm:focus-visible,
+.cancel:focus-visible {
+  outline: 2px solid #f5ca84;
+  outline-offset: 2px;
+}

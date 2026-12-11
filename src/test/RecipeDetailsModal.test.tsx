@@ -77,10 +77,11 @@ describe('RecipeDetailsModal', () => {
 
   it('shows sale price, raw value, profit and rewards', () => {
     renderModal();
-    // Raw value: 3 cucumbers at $2 + 2 onions at $3 = $12; profit $8 (67%)
-    expect(screen.getByText('$20.00')).toBeInTheDocument();
+    // Raw value: 3 cucumbers at $2 + 2 onions at $3 = $12; the cook's work, $20, is the profit (167%)
+    expect(screen.getByText('$32.00')).toBeInTheDocument();
+    expect(screen.getByText("Crops $12.00 + cook's work $20.00")).toBeInTheDocument();
     expect(screen.getByText('$12.00')).toBeInTheDocument();
-    expect(screen.getByText('$8.00 (67%)')).toBeInTheDocument();
+    expect(screen.getByText('$20.00 (167%)')).toBeInTheDocument();
     expect(screen.getByText('+4')).toBeInTheDocument();
     expect(screen.getByText('(Auto: +1)')).toBeInTheDocument();
     expect(screen.getByText('+20')).toBeInTheDocument();
@@ -94,13 +95,33 @@ describe('RecipeDetailsModal', () => {
       efficiencyMultiplier: 2,
       speedMultiplier: 0.55,
     });
-    // 20 * 2 * 1.25^2 = 62.5
-    expect(screen.getByText('$62.50')).toBeInTheDocument();
-    expect(screen.getByText('(base: $20.00)')).toBeInTheDocument();
+    // Cook's work 20 * 2 * 1.25^2 = 62.5, plus the crops' $12
+    expect(screen.getByText('$74.50')).toBeInTheDocument();
+    expect(screen.getByText("Crops $12.00 + cook's work $62.50 (base $20.00)")).toBeInTheDocument();
     expect(screen.getByText('Better Seeds: +56.25%')).toBeInTheDocument();
     // ceil(10 * 0.55) = 6
     expect(screen.getByText('6s')).toBeInTheDocument();
     expect(screen.getByText('(base: 10s)')).toBeInTheDocument();
+  });
+
+  it('shows the tier bonus on a Complex recipe', () => {
+    const relish: Recipe = {
+      ...pickles,
+      ingredients: [...pickles.ingredients, { veggieIndex: 2, veggieName: 'Peppers', quantity: 1 }],
+    };
+    renderModal({ recipe: relish, veggies: [...veggies, { name: 'Peppers', stash: 4, salePrice: 1, betterSeedsLevel: 0 }] });
+    // Cook's work 20 * 3 = 60, plus the crops' $13
+    expect(screen.getByText('$73.00')).toBeInTheDocument();
+    expect(screen.getByText("Crops $13.00 + cook's work $60.00 (base $20.00)")).toBeInTheDocument();
+    expect(screen.getByText('Complex recipe: ×3')).toBeInTheDocument();
+  });
+
+  it('shows the base price beside a jar of honey alone, which has no crops', () => {
+    const honeyJar: Recipe = { ...pickles, ingredients: [], honeyRequirement: { regular: 10, golden: 0 } };
+    renderModal({ recipe: honeyJar, efficiencyMultiplier: 2 });
+    expect(screen.getByText('$40.00')).toBeInTheDocument();
+    expect(screen.getByText('(base: $20.00)')).toBeInTheDocument();
+    expect(screen.queryByText(/cook's work/)).not.toBeInTheDocument();
   });
 
   it('closes from the close button and the backdrop, but not from inside the dialog', () => {

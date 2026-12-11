@@ -4,9 +4,11 @@ import { memo, type FC, type ReactNode } from 'react';
 import type { Recipe } from '../types/canning';
 import type { GuildState } from '../types/guilds';
 import { getCannerRewardDivisor, getGuildKnowledgeMultiplier, getJarsPerBatch, getRecipeValueMultiplier, hasAdditives } from '../utils/guildCalculations';
-import { rewardIngredients } from '../utils/canningSimulation';
+import { getCanningSeedsMultiplier, getRecipeTier, getRecipeTierMultiplier, rewardIngredients, type RecipeTier } from '../utils/canningSimulation';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import styles from './RecipeDetailsModal.module.css';
+
+const TIER_LABELS: Record<RecipeTier, string> = { simple: 'Simple', complex: 'Complex', gourmet: 'Gourmet' };
 
 interface RecipeDetailsModalProps {
   recipe: Recipe | null;
@@ -86,28 +88,24 @@ const RecipeDetailsModal: FC<RecipeDetailsModalProps> = memo(({
       hasEnough: !!veggie && veggie.stash >= ingredient.quantity,
     };
   });
-  const ingredientCount = ingredientRows.length;
-
-  // Better Seeds bonus from the average Better Seeds level of the ingredients.
-  // Canning gets a more moderate bonus than raw veggies (1.25x per level instead of 1.5x)
-  // so it stays competitive but not overpowered.
-  const betterSeedsMultiplier = ingredientCount === 0
-    ? 1
-    : Math.pow(
-        heirloomOwned ? 1.5 : 1.25,
-        ingredientRows.reduce((sum, row) => sum + (row.veggie?.betterSeedsLevel || 0), 0) / ingredientCount
-      );
+  // Better Seeds from the farm's average level across the unlocked crops of the recipe's families, and the recipe's tier
+  const betterSeedsMultiplier = getCanningSeedsMultiplier(recipe, veggies, heirloomOwned);
+  const tier = getRecipeTier(recipe);
+  const tierMultiplier = getRecipeTierMultiplier(recipe);
 
   const rawValue = ingredientRows.reduce(
     (total, row) => total + (row.veggie?.salePrice || 0) * row.ingredient.quantity,
     0
   );
   const jars = getJarsPerBatch(guildState);
-  const effectiveSalePrice = recipe.salePrice * efficiencyMultiplier * betterSeedsMultiplier
+  // A batch pays its crops' raw value plus the cook's work, which is the profit
+  const cookWork = recipe.salePrice * efficiencyMultiplier * betterSeedsMultiplier * tierMultiplier
     * getRecipeValueMultiplier(guildState, recipe) * jars;
+  const effectiveSalePrice = rawValue + cookWork;
   const effectiveProcessingTime = Math.ceil(recipe.baseProcessingTime * speedMultiplier);
-  const profit = effectiveSalePrice - rawValue;
+  const profit = cookWork;
   const profitMargin = rawValue === 0 ? 0 : (profit / rawValue) * 100;
+  const showBase = efficiencyMultiplier !== 1 || betterSeedsMultiplier !== 1 || tierMultiplier !== 1;
 
   // Rewards for manual canning, less knowledge for Merchants; the Canner earns a tenth or a half, rounded up
   const knowledgeReward = Math.round(rewardIngredients(recipe) * 2 * getGuildKnowledgeMultiplier(guildState) * 100) / 100;
@@ -175,7 +173,7 @@ const RecipeDetailsModal: FC<RecipeDetailsModalProps> = memo(({
           </div>
           {additives && (
             <p className={styles.additivesNote}>
-              Additives: every recipe needs one fewer of each crop, never fewer than 1. The jars sell for the same.
+              Additives: every recipe needs one fewer of each crop, never fewer than 1. The profit stays the same.
             </p>
           )}
         </div>
@@ -224,14 +222,25 @@ const RecipeDetailsModal: FC<RecipeDetailsModalProps> = memo(({
               <span className={styles.statLabel}>Sale Price:</span>
               <div className={`${styles.statValue} ${styles.salePrice}`}>
                 ${formatNumber(effectiveSalePrice, 2)}
-                {(efficiencyMultiplier !== 1 || betterSeedsMultiplier !== 1) && (
+                {rawValue === 0 && showBase && (
                   <span className={styles.baseNote}>
                     (base: ${formatNumber(recipe.salePrice, 2)})
                   </span>
                 )}
+                {rawValue > 0 && (
+                  <div className={styles.betterSeedsNote}>
+                    Crops ${formatNumber(rawValue, 2)} + cook's work ${formatNumber(cookWork, 2)}
+                    {showBase && ` (base $${formatNumber(recipe.salePrice, 2)})`}
+                  </div>
+                )}
                 {betterSeedsMultiplier > 1 && (
                   <div className={styles.betterSeedsNote}>
                     Better Seeds: +{formatNumber((betterSeedsMultiplier - 1) * 100, 2)}%
+                  </div>
+                )}
+                {tierMultiplier > 1 && (
+                  <div className={styles.betterSeedsNote}>
+                    {TIER_LABELS[tier]} recipe: ×{tierMultiplier}
                   </div>
                 )}
               </div>

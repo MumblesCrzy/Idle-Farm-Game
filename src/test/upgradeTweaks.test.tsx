@@ -57,7 +57,8 @@ describe('saved canning upgrades', () => {
 describe('honey recipes', () => {
   it('each need at least 1 whole Golden Honey, apart from the honey jars', () => {
     const honey = INITIAL_RECIPES.filter(recipe => recipe.honeyRequirement && !recipe.requiredBeeUpgrade);
-    expect(honey).toHaveLength(16);
+    // 16 vegetable recipes and 3 fruit recipes
+    expect(honey).toHaveLength(19);
     for (const recipe of honey) {
       expect(recipe.honeyRequirement!.golden).toBeGreaterThanOrEqual(1);
       expect(Number.isInteger(recipe.honeyRequirement!.golden)).toBe(true);

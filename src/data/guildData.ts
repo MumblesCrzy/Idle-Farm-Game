@@ -13,8 +13,8 @@ export const MAX_SAMPLED_UPGRADES_PER_GUILD = 2;
 /** Farm tier required to unlock the Guilds system */
 export const GUILDS_UNLOCK_TIER = 5;
 
-/** Rush Batch costs one Wax Seal per running batch, and never less than this */
-export const RUSH_BATCH_MIN_COST = 5;
+/** Rush Batch costs this many Wax Seals however many batches are running, as Ritual Harvest costs 5 Sigils */
+export const RUSH_BATCH_COST = 5;
 
 /** Recipe Mastery from the Family Cookbook: batches of one recipe and the value they add, highest first */
 export const RECIPE_MASTERY_STAGES: ReadonlyArray<{ batches: number; bonus: number }> = [
@@ -137,6 +137,39 @@ export const GROWERS_UPGRADES: GuildUpgrade[] = [
     effectTemplate: '+{value}% global crop sale price',
     purchased: false
   },
+  {
+    id: 'growers_wildflower_borders',
+    name: 'Wildflower Borders',
+    description: 'Wildflowers along every bed bring the bees to the crops',
+    guild: 'growers',
+    tier: 2,
+    level: 0,
+    maxLevel: 10,
+    isOneTime: false,
+    baseCost: 100,
+    costScaling: 1.8,
+    currencyType: 'sigils',
+    effectPerLevel: 0.05,
+    effectTemplate: '+{value}% crops from every harvest, auto harvests too',
+    purchased: false
+  },
+  {
+    id: 'growers_harvest_offerings',
+    name: 'Harvest Offerings',
+    description: 'Every crop gathered by hand is an offering, and the old ways repay it',
+    guild: 'growers',
+    tier: 2,
+    level: 0,
+    maxLevel: 4,
+    isOneTime: false,
+    baseCost: 250,
+    costScaling: 2.5,
+    currencyType: 'sigils',
+    effectPerLevel: 1,
+    effectTemplate: '+{value} Sigils per manual harvest, self-harvests too',
+    effectDisplay: 'number',
+    purchased: false
+  },
   // Tier 3 - Advanced post-commitment
   {
     id: 'growers_quality_grading',
@@ -199,7 +232,7 @@ export const GROWERS_UPGRADES: GuildUpgrade[] = [
     costScaling: 1,
     currencyType: 'sigils',
     effectPerLevel: 1,
-    effectTemplate: 'Unlocks 10 fruit crops with premium yields',
+    effectTemplate: 'Unlocks 10 fruit crops with premium yields, and 19 fruit recipes in the Kitchen',
     purchased: false
   }
 ];
@@ -370,7 +403,7 @@ export const PRESERVERS_UPGRADES: GuildUpgrade[] = [
     costScaling: 1,
     currencyType: 'guildCurrency',
     effectPerLevel: 1,
-    effectTemplate: 'Rush Batch: spend 1 Wax Seal per running batch, at least 5, to finish them all now',
+    effectTemplate: 'Rush Batch: spend 5 Wax Seals to finish every running batch now',
     purchased: false
   },
   {
@@ -709,7 +742,7 @@ export const MERCHANTS_UPGRADES: GuildUpgrade[] = [
   {
     id: 'merchants_additives',
     name: 'Additives',
-    description: 'Fill the jars with something cheaper. They sell for the same',
+    description: 'Fill the jars with something cheaper. The profit stays the same',
     guild: 'merchants',
     tier: 2,
     level: 0,
@@ -824,14 +857,14 @@ export const GUILDS: Guild[] = [
       border: '#3d6b37'
     },
     emblem: GUILD_GROWERS,
-    currency: { name: 'Sigils', icon: ICON_SIGIL, earnedFrom: 'Earned from manual harvests and blessed crops' },
+    currency: { name: 'Sigils', icon: ICON_SIGIL, earnedFrom: 'Earned from manual harvests, self-harvests included' },
     joinable: true,
     upgrades: GROWERS_UPGRADES,
     passiveBonuses: [
       {
         id: 'growers_manual_bonus',
         name: 'Hands of the Earth',
-        description: '+1 bonus veggie and chance of Blessed Crop on manual harvest',
+        description: '+1 crop on every manual harvest',
         type: 'yield',
         value: 1,
         target: 'manual_harvest'
@@ -847,9 +880,9 @@ export const GUILDS: Guild[] = [
       {
         id: 'growers_raw_value',
         name: 'Natural Purity',
-        description: 'Raw produce eventually sells for more than processed goods',
+        description: 'Raw crops sell for 25% more',
         type: 'price',
-        value: 0.1,
+        value: 0.25,
         target: 'raw_crops'
       }
     ],

@@ -18,14 +18,13 @@ import {
   getPreserversValueBonus,
   getPressureCannerJars,
   getRecipeMasteryBonus,
-  getRecipeValueMultiplier,
-  getRushBatchCost
+  getRecipeValueMultiplier
 } from '../utils/guildCalculations';
 import { getBatchRewards, getBatchTime, simulateCanning } from '../utils/canningSimulation';
 import { CELLAR_RECIPES_UPGRADE, filterRecipesByCategory, getEffectiveSalePrice } from '../utils/recipeHelpers';
 import { INITIAL_RECIPES } from '../data/recipes';
 import { VEGGIE_CONFIGS } from '../data/veggieConfigs';
-import { PRESERVERS_UPGRADES } from '../data/guildData';
+import { PRESERVERS_UPGRADES, RUSH_BATCH_COST } from '../data/guildData';
 
 /** A guild state with these upgrade levels bought */
 const withUpgrades = (base: GuildState, levels: Record<string, number>): GuildState => ({
@@ -187,7 +186,8 @@ describe('Preservers batches', () => {
       guildState: withUpgrades(preserver, { preservers_pressure_canner: 1 })
     };
 
-    expect(getEffectiveSalePrice(recipe(), context)).toBeCloseTo(5 * 1.2 * 2);
+    // The radishes' raw value, then the cook's work with the guild value and two jars
+    expect(getEffectiveSalePrice(recipe(), context)).toBeCloseTo(3 + 5 * 1.2 * 2);
   });
 });
 
@@ -222,9 +222,10 @@ describe('Wax Seals', () => {
     expect(awardWaxSeals(DEFAULT_GUILD_STATE, batches)).toBe(DEFAULT_GUILD_STATE);
   });
 
-  it('price Rush Batch at 1 per running batch, never under 5', () => {
-    expect(getRushBatchCost(2)).toBe(5);
-    expect(getRushBatchCost(8)).toBe(8);
+  it('price Rush Batch at 5 Wax Seals, however many batches are running', () => {
+    expect(RUSH_BATCH_COST).toBe(5);
+    const rush = PRESERVERS_UPGRADES.find(u => u.id === 'preservers_rush_batch');
+    expect(rush?.effectTemplate).toBe('Rush Batch: spend 5 Wax Seals to finish every running batch now');
   });
 });
 

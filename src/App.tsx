@@ -53,10 +53,10 @@ import { GUILD_MERCHANTS, ICON_BEE, ICON_GUILDS } from './config/assetPaths';
 // Guild system imports
 import { DEFAULT_GUILD_STATE } from './types/guilds';
 import type { GuildState, GuildType } from './types/guilds';
-import { awardGears, awardGuildTokens, awardHarvestCurrency, paysHarvestCurrency, awardWaxSeals, commitToGuild, getAutoBuyerPriceMultiplier, getGuildHoneyMultiplier, getHotTipLeft, getMerchantDays, getOfflineCapMs, getRehirePriceMultiplier, getWholesalePriceMultiplier, hasHostileTakeover, hasPayroll, isMerchant, getGuildUpgradeCost, getRushBatchCost, getUpgradeLevel, hasPantryLock, hasRushBatch, heirloomSeedsName, isCommittedTo, isGuildUpgradeMaxed, type BatchCount } from './utils/guildCalculations';
+import { awardGears, awardGuildTokens, awardHarvestCurrency, paysHarvestCurrency, awardWaxSeals, commitToGuild, getAutoBuyerPriceMultiplier, getGuildHoneyMultiplier, getHotTipLeft, getMerchantDays, getOfflineCapMs, getRehirePriceMultiplier, getWholesalePriceMultiplier, hasHostileTakeover, hasPayroll, isMerchant, getGuildUpgradeCost, getUpgradeLevel, hasPantryLock, hasRushBatch, heirloomSeedsName, isCommittedTo, isGuildUpgradeMaxed, type BatchCount } from './utils/guildCalculations';
 import { legacyResetSummary } from './utils/legacy';
 import { endLegacy } from './utils/legacyReset';
-import { GUILDS_UNLOCK_TIER, GUILDS } from './data/guildData';
+import { GUILDS_UNLOCK_TIER, GUILDS, RUSH_BATCH_COST } from './data/guildData';
 
 // Module-level bee context reference for dev tools
 let globalBeeContext: BeeContextValue | null = null;
@@ -1017,7 +1017,7 @@ function App() {
     // Handle legacy saves that may have 'available' as the filter value
     const legacyFilter = loadedGameState?.uiPreferences?.canningRecipeFilter as string | undefined;
     const wasAvailable = legacyFilter === 'available';
-    const validFilters: string[] = ['all', 'simple', 'complex', 'gourmet', 'honey', 'cellar'];
+    const validFilters: string[] = ['all', 'simple', 'complex', 'gourmet', 'honey', 'cellar', 'fruit'];
     const filter = (validFilters.includes(legacyFilter || '') ? legacyFilter : 'all') as RecipeFilter;
     
     return {
@@ -1306,22 +1306,21 @@ function App() {
     handleMachineWaiting
   );
 
-  // Rush Batch: committed Preservers spend Wax Seals to finish every running batch now
+  // Rush Batch: committed Preservers spend 5 Wax Seals to finish every running batch now
   const runningBatches = canningState.activeProcesses.filter(process => !process.completed).length;
-  const rushBatchCost = getRushBatchCost(runningBatches);
   const rushBatchOwned = isCommittedTo(guildState, 'preservers') && hasRushBatch(guildState);
-  const canRushBatches = rushBatchOwned && runningBatches > 0 && guildState.guildCurrencies.preservers >= rushBatchCost;
+  const canRushBatches = rushBatchOwned && runningBatches > 0 && guildState.guildCurrencies.preservers >= RUSH_BATCH_COST;
   const handleRushBatches = useStableCallback(() => {
     if (!canRushBatches) return;
     setGuildState(prev => ({
       ...prev,
-      guildCurrencies: { ...prev.guildCurrencies, preservers: prev.guildCurrencies.preservers - rushBatchCost }
+      guildCurrencies: { ...prev.guildCurrencies, preservers: prev.guildCurrencies.preservers - RUSH_BATCH_COST }
     }));
     rushBatches();
   });
   const rushBatch = useMemo(() => (
-    rushBatchOwned ? { cost: rushBatchCost, canRush: canRushBatches, onRush: handleRushBatches } : undefined
-  ), [rushBatchOwned, rushBatchCost, canRushBatches, handleRushBatches]);
+    rushBatchOwned ? { cost: RUSH_BATCH_COST, canRush: canRushBatches, onRush: handleRushBatches } : undefined
+  ), [rushBatchOwned, canRushBatches, handleRushBatches]);
 
   // Check if canning is unlocked (requires Farm Tier 3)
   // Memoized to prevent recalculation on every render

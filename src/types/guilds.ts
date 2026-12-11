@@ -219,7 +219,7 @@ export interface GuildState {
   glutton?: GluttonRecord;
   /** Stanley's visits to committed Engineers (missing in older saves) */
   stanley?: StanleyRecord;
-  /** Hostile Takeovers bought by a committed Merchant this Legacy (missing in older saves) */
+  /** Hostile Takeovers made this Legacy, in any guild once kept (missing in older saves) */
   takeovers?: number;
   /** Ferdinand's visits to committed Merchants (missing in older saves) */
   ferdinand?: FerdinandRecord;

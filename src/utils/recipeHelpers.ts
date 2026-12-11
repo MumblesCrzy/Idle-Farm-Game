@@ -1,7 +1,8 @@
 import type { Recipe } from '../types/canning';
-import type { RecipeFilter, RecipeSort } from '../types/game';
+import type { CropType, RecipeFilter, RecipeSort } from '../types/game';
 import type { GuildState } from '../types/guilds';
 import { getJarsPerBatch, getRecipeValueMultiplier } from './guildCalculations';
+import { getCanningSeedsMultiplier, getCropValue, getRecipeTier, getRecipeTierMultiplier } from './canningSimulation';
 import { getVeggieImage, ICON_GOLDEN_HONEY, ICON_HONEY } from '../config/assetPaths';
 
 /** A recipe's ingredients as pictures: each crop, then honey and Golden Honey when it needs them */
@@ -15,6 +16,9 @@ export type VeggieContext = {
   name: string;
   salePrice: number;
   betterSeedsLevel?: number;
+  /** Locked crops and fruits leave the farm's Better Seeds average */
+  unlocked?: boolean;
+  cropType?: CropType;
 };
 
 export type RecipeValueContext = {
@@ -27,6 +31,9 @@ export type RecipeValueContext = {
 
 /** The Preservers upgrade that opens the Cellar recipes */
 export const CELLAR_RECIPES_UPGRADE = 'preservers_cellar_recipes';
+
+/** The Growers upgrade that opens the fruits, and with them the fruit recipes */
+export const FRUIT_RECIPES_UPGRADE = 'growers_fruit_cultivation';
 
 export const filterRecipesByCategory = (
   recipes: Recipe[],
@@ -44,22 +51,18 @@ export const filterRecipesByCategory = (
   // Then apply category filter
   switch (recipeFilter) {
     case 'simple':
-      filtered = filtered.filter(recipe => recipe.ingredients.length <= 2);
-      break;
     case 'complex':
-      filtered = filtered.filter(recipe => {
-        const totalIngredients = recipe.ingredients.length;
-        return totalIngredients >= 3 && totalIngredients <= 4;
-      });
-      break;
     case 'gourmet':
-      filtered = filtered.filter(recipe => recipe.ingredients.length >= 5);
+      filtered = filtered.filter(recipe => getRecipeTier(recipe) === recipeFilter);
       break;
     case 'honey':
       filtered = filtered.filter(recipe => !!recipe.honeyRequirement);
       break;
     case 'cellar':
       filtered = filtered.filter(recipe => recipe.requiredGuildUpgrade === CELLAR_RECIPES_UPGRADE);
+      break;
+    case 'fruit':
+      filtered = filtered.filter(recipe => recipe.requiredGuildUpgrade === FRUIT_RECIPES_UPGRADE);
       break;
     default:
       break;
@@ -68,51 +71,38 @@ export const filterRecipesByCategory = (
   return filtered;
 };
 
-export const getBetterSeedsMultiplier = (
-  recipe: Recipe,
-  context: RecipeValueContext
-): number => {
-  if (recipe.ingredients.length === 0) return 1;
-
-  const totalBetterSeedsLevel = recipe.ingredients.reduce((sum, ingredient) => {
-    const veggie = context.veggies.find(v => v.name === ingredient.veggieName);
-    return sum + (veggie?.betterSeedsLevel || 0);
-  }, 0);
-
-  const averageBetterSeedsLevel = totalBetterSeedsLevel / recipe.ingredients.length;
-  return Math.pow(context.heirloomOwned ? 1.5 : 1.25, averageBetterSeedsLevel);
-};
-
 /**
- * What one batch sells for: price, Family Recipe, Better Seeds, the guild's value rules and
+ * The cook's work in one batch, which is its profit over selling the crops: price, Family Recipe,
+ * the farm's Better Seeds for the recipe's crops, the recipe's tier, the guild's value rules and
  * the jars per batch. Heirloom Touch's chance of a bonus jar and Prize Jars are left out.
  */
-export const getEffectiveSalePrice = (
+export const getCookWork = (
   recipe: Recipe,
   context: RecipeValueContext
 ): number => {
   const efficiencyMultiplier = context.efficiencyMultiplier ?? 1;
   const jars = getJarsPerBatch(context.guildState);
-  return recipe.salePrice * efficiencyMultiplier * getBetterSeedsMultiplier(recipe, context)
-    * getRecipeValueMultiplier(context.guildState, recipe) * jars;
+  return recipe.salePrice * efficiencyMultiplier * getCanningSeedsMultiplier(recipe, context.veggies, context.heirloomOwned)
+    * getRecipeTierMultiplier(recipe) * getRecipeValueMultiplier(context.guildState, recipe) * jars;
 };
 
+/** What the recipe's crops would sell for raw */
 export const getRawIngredientValue = (
   recipe: Recipe,
   context: RecipeValueContext
-): number => {
-  return recipe.ingredients.reduce((sum, ing) => {
-    const veggie = context.veggies.find(v => v.name === ing.veggieName);
-    return sum + (veggie?.salePrice || 0) * ing.quantity;
-  }, 0);
-};
+): number => getCropValue(recipe, context.veggies);
 
+/** What one batch sells for: its crops' raw value plus the cook's work */
+export const getEffectiveSalePrice = (
+  recipe: Recipe,
+  context: RecipeValueContext
+): number => getRawIngredientValue(recipe, context) + getCookWork(recipe, context);
+
+/** A batch's profit over selling its crops raw: the cook's work */
 export const getRecipeProfit = (
   recipe: Recipe,
   context: RecipeValueContext
-): number => {
-  return getEffectiveSalePrice(recipe, context) - getRawIngredientValue(recipe, context);
-};
+): number => getCookWork(recipe, context);
 
 export const sortRecipesByPreference = (
   recipes: Recipe[],

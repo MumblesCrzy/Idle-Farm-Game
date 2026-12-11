@@ -86,7 +86,8 @@ describe('canning while the tab is hidden', () => {
     expect(result.current.canningState.totalItemsCanned).toBe(1);
     expect(onGoodsCanned).toHaveBeenCalledWith(1);
     const pay = setMoney.mock.calls.at(-1)?.[0] as (prev: number) => number;
-    expect(pay(0)).toBe(5);
+    // The 3 Radishes at $1 back, plus the cook's $5
+    expect(pay(0)).toBe(8);
   });
 
   it('keeps the Canner starting batches and spends the stash', () => {

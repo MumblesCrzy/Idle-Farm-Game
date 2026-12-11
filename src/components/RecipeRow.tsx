@@ -6,6 +6,7 @@
 import { memo, type FC } from 'react';
 import type { Recipe } from '../types/canning';
 import { getVeggieImage, ICON_GOLDEN_HONEY, ICON_HONEY } from '../config/assetPaths';
+import { CELLAR_RECIPES_UPGRADE } from '../utils/recipeHelpers';
 import styles from './RecipeRow.module.css';
 
 /** Ingredient icons a row shows before "+N" */
@@ -82,7 +83,7 @@ const RecipeRow: FC<RecipeRowProps> = memo(({
       >
         {mastery && <img src={mastery.image} alt="" title={mastery.label} className={styles.ribbon} />}
         <span className={styles.nameText}>{recipe.name}</span>
-        {recipe.requiredGuildUpgrade && <span className={styles.tag}>Cellar</span>}
+        {recipe.requiredGuildUpgrade === CELLAR_RECIPES_UPGRADE && <span className={styles.tag}>Cellar</span>}
       </button>
       <span className={styles.ingredients}>
         {shown.map(need => (

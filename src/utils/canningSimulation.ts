@@ -5,6 +5,9 @@
  */
 import type { CanningMachine, CanningProcess, CanningState, CanningUpgrade, Recipe } from '../types/canning';
 import type { GuildState } from '../types/guilds';
+import type { CropType } from '../types/game';
+import { VEGGIE_CONFIGS } from '../data/veggieConfigs';
+import { FRUIT_CONFIGS } from '../data/fruitConfigs';
 import {
   getCannerRewardDivisor,
   getGuildCanningTimeMultiplier,
@@ -20,7 +23,16 @@ export interface CanningCrop {
   name: string;
   stash: number;
   betterSeedsLevel?: number;
+  /** Locked crops leave the farm's Better Seeds average. Left out counts as unlocked */
+  unlocked?: boolean;
+  /** Fruits and vegetables each have their own Better Seeds average. Left out counts as a vegetable */
+  cropType?: CropType;
+  /** What the crop sells for raw; a batch pays its crops' value back. Left out counts as $0 */
+  salePrice?: number;
 }
+
+/** The parts of a crop the farm's Better Seeds average reads */
+export type SeedsCrop = Pick<CanningCrop, 'name' | 'betterSeedsLevel' | 'unlocked' | 'cropType'>;
 
 /** Honey on hand, for recipes that need it */
 export interface HoneyStock {
@@ -199,12 +211,76 @@ export function planFloorStarts({ machines, processes, recipes, crops, honey, wa
   return { starts, waiting: stillWaiting };
 }
 
+/** Recipe tiers, by how many crops a recipe takes */
+export type RecipeTier = 'simple' | 'complex' | 'gourmet';
+
+/** What each tier multiplies a jar's price by */
+export const RECIPE_TIER_MULTIPLIERS: Record<RecipeTier, number> = { simple: 1, complex: 3, gourmet: 5 };
+
+/** A recipe's tier: Simple with up to 2 crops, Complex with 3 or 4, Gourmet with 5 or more. Honey doesn't count */
+export function getRecipeTier(recipe: Pick<Recipe, 'ingredients'>): RecipeTier {
+  const crops = recipe.ingredients.length;
+  if (crops >= 5) return 'gourmet';
+  return crops >= 3 ? 'complex' : 'simple';
+}
+
+/** What a recipe's tier multiplies its jar price by */
+export function getRecipeTierMultiplier(recipe: Pick<Recipe, 'ingredients'>): number {
+  return RECIPE_TIER_MULTIPLIERS[getRecipeTier(recipe)];
+}
+
+/** A crop's family for the Better Seeds average; a crop not on the list counts as a vegetable */
+const cropFamily = (crop: SeedsCrop | undefined): CropType => (crop?.cropType === 'fruit' ? 'fruit' : 'vegetable');
+
+/** Each crop's price before Better Seeds, which weighs it in a mixed recipe's Better Seeds bonus */
+const BASE_PRICES = new Map<string, number>([...VEGGIE_CONFIGS, ...FRUIT_CONFIGS].map(config => [config.name, config.salePrice]));
+
 /**
- * What a finished batch pays. Family Recipe raises the price, Better Seeds on the
- * ingredients raise it further (1.25x per average level, 1.5x with Heirloom Seeds),
- * and guilds change it: committed Growers earn less, the Preservers more (see
- * getRecipeValueMultiplier). The Pressure Canner and Mass Production make more jars, Heirloom Touch may
- * add one; each jar sells. A Prize Jar from Seal of Quality doubles the money. Knowledge
+ * Better Seeds on jars: 1.25x, or 1.5x with Heirloom Seeds, per level of the average Better Seeds
+ * level across the farm's unlocked crops of a family. Vegetable recipes use the vegetables'
+ * average and fruit recipes the fruits'. In a recipe with both, each crop counts at its own
+ * family's average, weighed by its price before Better Seeds. So a crop with cheap levels, like
+ * the Radish, doesn't lift its own recipes above the rest. Recipes without crops get none.
+ */
+export function getCanningSeedsMultiplier(
+  recipe: Pick<Recipe, 'ingredients'>,
+  crops: SeedsCrop[],
+  heirloomOwned: boolean
+): number {
+  if (recipe.ingredients.length === 0) return 1;
+  const familyMultiplier = (family: CropType): number => {
+    const counted = crops.filter(crop => crop.unlocked !== false && cropFamily(crop) === family);
+    if (counted.length === 0) return 1;
+    const averageLevel = counted.reduce((sum, crop) => sum + (crop.betterSeedsLevel || 0), 0) / counted.length;
+    return Math.pow(heirloomOwned ? 1.5 : 1.25, averageLevel);
+  };
+  const weights = new Map<CropType, number>();
+  for (const ingredient of recipe.ingredients) {
+    const family = cropFamily(crops.find(crop => crop.name === ingredient.veggieName));
+    weights.set(family, (weights.get(family) ?? 0) + ingredient.quantity * (BASE_PRICES.get(ingredient.veggieName) ?? 1));
+  }
+  const families = [...weights];
+  if (families.length === 1) return familyMultiplier(families[0][0]);
+  const total = families.reduce((sum, [, weight]) => sum + weight, 0);
+  return families.reduce((sum, [family, weight]) => sum + weight * familyMultiplier(family), 0) / total;
+}
+
+/** What a recipe's crops would sell for raw, at their current prices */
+export function getCropValue(recipe: Pick<Recipe, 'ingredients'>, crops: Array<{ name: string; salePrice?: number }>): number {
+  return recipe.ingredients.reduce((sum, ingredient) => {
+    const crop = crops.find(c => c.name === ingredient.veggieName);
+    return sum + (crop?.salePrice || 0) * ingredient.quantity;
+  }, 0);
+}
+
+/**
+ * What a finished batch pays: its crops' raw value back, plus the cook's work, so canning never
+ * pays less than selling the crops. Everything below multiplies the cook's work only. Family
+ * Recipe raises the price, the farm's Better Seeds raise it further (see
+ * getCanningSeedsMultiplier), Complex and Gourmet recipes sell for 3x and 5x, and guilds change
+ * it: committed Growers earn less, the Preservers more (see getRecipeValueMultiplier). The
+ * Pressure Canner and Mass Production make more jars, Heirloom Touch may add one; each jar
+ * sells. A Prize Jar from Seal of Quality doubles the cook's work. Knowledge
  * and canning experience come per batch, doubled by Heirloom Touch's bonus jar; batches
  * the Canner started give a tenth of them, or half with Trusted Apprentice. Committed
  * Merchants get 15% less knowledge.
@@ -221,12 +297,8 @@ export function getBatchRewards(
   const efficiency = upgrades.find(u => u.id === 'canning_efficiency')?.effect || 1;
   const bonusChance = upgrades.find(u => u.id === 'preservation_mastery')?.effect || 0;
 
-  let seedsMultiplier = 1;
-  if (recipe.ingredients.length > 0) {
-    const totalSeedsLevel = recipe.ingredients.reduce((sum, ingredient) =>
-      sum + (crops.find(crop => crop.name === ingredient.veggieName)?.betterSeedsLevel || 0), 0);
-    seedsMultiplier = Math.pow(heirloomOwned ? 1.5 : 1.25, totalSeedsLevel / recipe.ingredients.length);
-  }
+  const seedsMultiplier = getCanningSeedsMultiplier(recipe, crops, heirloomOwned);
+  const tierMultiplier = getRecipeTierMultiplier(recipe);
 
   const bonusJar = random() * 100 < bonusChance ? 1 : 0;
   const jars = getJarsPerBatch(guildState) + bonusJar;
@@ -238,7 +310,8 @@ export function getBatchRewards(
   const cannerDivisor = getCannerRewardDivisor(guildState);
 
   return {
-    money: recipe.baseSalePrice * efficiency * seedsMultiplier * getRecipeValueMultiplier(guildState, recipe) * jars * (prize ? 2 : 1),
+    money: getCropValue(recipe, crops)
+      + recipe.baseSalePrice * efficiency * seedsMultiplier * tierMultiplier * getRecipeValueMultiplier(guildState, recipe) * jars * (prize ? 2 : 1),
     knowledge: automated ? Math.ceil(knowledge / cannerDivisor) : knowledge,
     experience: automated ? Math.ceil(experience / cannerDivisor) : experience,
     items: jars,

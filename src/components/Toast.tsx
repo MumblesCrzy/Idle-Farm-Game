@@ -1,7 +1,7 @@
 import InlineIcon from './InlineIcon';
 import { ICON_IDEA } from '../config/assetPaths';
 import { announce } from '../utils/announcer';
-import { useEffect, memo, type FC } from 'react';
+import { useEffect, useRef, memo, type FC } from 'react';
 import styles from './Toast.module.css';
 
 interface ToastProps {
@@ -22,15 +22,23 @@ const Toast: FC<ToastProps> = memo(({
   onClose,
   icon
 }) => {
+  // Keep the latest onClose without restarting the timer. Callers often pass a new arrow on
+  // every render, and the game re-renders every tick, so a timer tied to onClose never ran out.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Close after the duration, counted again for each new message
   useEffect(() => {
     if (visible) {
       const timer = setTimeout(() => {
-        onClose();
+        onCloseRef.current();
       }, duration);
-      
+
       return () => clearTimeout(timer);
     }
-  }, [visible, duration, onClose]);
+  }, [visible, duration, message]);
 
   // Screen readers hear each toast as it appears
   useEffect(() => {
@@ -54,7 +62,7 @@ const Toast: FC<ToastProps> = memo(({
         <span className={styles.message}>{message}</span>
       </div>
       <div className={styles.progress}>
-        <div className={styles.progressBar} style={{ animationDuration: `${duration}ms` }} />
+        <div key={message} className={styles.progressBar} style={{ animationDuration: `${duration}ms` }} />
       </div>
     </div>
   );

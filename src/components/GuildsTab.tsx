@@ -18,7 +18,7 @@ import LockedFeatureCard from './LockedFeatureCard';
 import InlineIcon from './InlineIcon';
 import { tuneUpSteps } from '../utils/stanley';
 import { hotTipSteps } from '../utils/ferdinand';
-import { AUTO_ASSISTANT, CANNING_BATCH_CANNING, CANNING_CANNER, CANNING_QUICK_HANDS, GUILD_ENGINEERS, GUILD_GROWERS, GUILD_MERCHANTS, GUILD_PRESERVERS, ICON_AUTOMATION, ICON_BEE, ICON_BLESSED_CROP, ICON_CANNING, ICON_GROWING, ICON_GUILDS, ICON_GUILD_TOKEN, ICON_HARVEST, ICON_HONEY, ICON_IDEA, ICON_KNOWLEDGE, ICON_MONEY, ICON_SCROLL, ICON_UPGRADE, ICON_WARNING, RIBBON_BLUE, RIBBON_FIRST, SPECIAL_FERDINAND, SPECIAL_STANLEY, UPGRADE_AUTO_HARVESTER, UPGRADE_FERTILIZER, UPGRADE_GREENHOUSE, UPGRADE_HARVESTER_SPEED, UPGRADE_HEIRLOOM_SEEDS, UPGRADE_IRRIGATION, UPGRADE_MERCHANT } from '../config/assetPaths';
+import { AUTO_ASSISTANT, CANNING_BATCH_CANNING, CANNING_CANNER, CANNING_QUICK_HANDS, GUILD_ENGINEERS, GUILD_GROWERS, GUILD_MERCHANTS, GUILD_PRESERVERS, ICON_AUTOMATION, ICON_BEE, ICON_BLESSED_CROP, ICON_CANNING, ICON_GROWING, ICON_GUILDS, ICON_GUILD_TOKEN, ICON_HARVEST, ICON_HONEY, ICON_IDEA, ICON_KNOWLEDGE, ICON_MONEY, ICON_SCROLL, ICON_SIGIL, ICON_UPGRADE, ICON_WARNING, RIBBON_BLUE, RIBBON_FIRST, SPECIAL_FERDINAND, SPECIAL_STANLEY, UPGRADE_AUTO_HARVESTER, UPGRADE_FERTILIZER, UPGRADE_GREENHOUSE, UPGRADE_HARVESTER_SPEED, UPGRADE_HEIRLOOM_SEEDS, UPGRADE_IRRIGATION, UPGRADE_MERCHANT } from '../config/assetPaths';
 import { MAX_OFFLINE_MS, MERCHANT_DAYS } from '../config/gameConstants';
 import type { GuildType, GuildState, Guild, GuildUpgrade } from '../types/guilds';
 import { GUILDS, GUILDS_UNLOCK_TIER, GUILD_TOKEN_SOURCES, MAX_SAMPLED_UPGRADES_PER_GUILD, getSamplingUpgrades } from '../data/guildData';
@@ -35,6 +35,9 @@ import {
   getGrowersBeePollinationBonus,
   getGrowersHarvesterSpeedMultiplier,
   getGrowerCanningProfitMultiplier,
+  getRawCropPriceMultiplier,
+  getSigilsPerHarvest,
+  getWildflowerYieldBonus,
   getFertilizerEffectivenessMultiplier,
   hasWhispersOfSeed,
   getCannerRewardDivisor,
@@ -496,6 +499,9 @@ const CommittedGuildPanel: FC<CommittedGuildPanelProps> = memo(({
   const selfHarvestChance = guild.id === 'growers' ? getSelfHarvestChance(guildState) : 0;
   const qualityGradingChance = guild.id === 'growers' ? getQualityGradingChance(guildState) : 0;
   const beePollinationBonus = guild.id === 'growers' ? getGrowersBeePollinationBonus(guildState) : 0;
+  const naturalPurity = guild.id === 'growers' ? getRawCropPriceMultiplier(guildState) - 1 : 0;
+  const wildflowerBonus = guild.id === 'growers' ? getWildflowerYieldBonus(guildState) : 0;
+  const sigilsPerHarvest = guild.id === 'growers' ? getSigilsPerHarvest(guildState) : 0;
   const harvesterSpeedMult = guild.id === 'growers' ? getGrowersHarvesterSpeedMultiplier(guildState) : 1;
   const canningProfitMult = guild.id === 'growers' ? getGrowerCanningProfitMultiplier(guildState) : 1;
   const fertilizerMult = guild.id === 'growers' ? getFertilizerEffectivenessMultiplier(guildState) : 1;
@@ -580,6 +586,12 @@ const CommittedGuildPanel: FC<CommittedGuildPanelProps> = memo(({
                 <span className={styles.bonusText}>Value: <span className={styles.bonusValue}>+{formatNumber(priceBonus * 100, 1)}%</span></span>
               </div>
             )}
+            {naturalPurity > 0 && (
+              <div className={styles.bonusItem} title="From Natural Purity - raw crops sell for more, on top of the Value bonus">
+                <InlineIcon src={ICON_MONEY} size={18} className={styles.bonusIcon} />
+                <span className={styles.bonusText}>Raw crops: <span className={styles.bonusValue}>+{formatNumber(naturalPurity * 100, 0)}%</span></span>
+              </div>
+            )}
             {hasWhispers && (
               <div className={styles.bonusItem} title="Ancient knowledge grants 10× multiplier to all crop sales">
                 <InlineIcon src={UPGRADE_HEIRLOOM_SEEDS} size={18} className={styles.bonusIcon} />
@@ -617,6 +629,18 @@ const CommittedGuildPanel: FC<CommittedGuildPanelProps> = memo(({
               <div className={styles.bonusItem} title="Growers commitment bonus - enhanced bee productivity">
                 <InlineIcon src={ICON_BEE} size={18} className={styles.bonusIcon} />
                 <span className={styles.bonusText}>Bees: <span className={styles.bonusValue}>+{formatNumber(beePollinationBonus * 100, 0)}%</span></span>
+              </div>
+            )}
+            {wildflowerBonus > 0 && (
+              <div className={styles.bonusItem} title="From Wildflower Borders - more crops from every harvest, auto harvests too">
+                <InlineIcon src={ICON_HARVEST} size={18} className={styles.bonusIcon} />
+                <span className={styles.bonusText}>Wildflowers: <span className={styles.bonusValue}>+{formatNumber(wildflowerBonus * 100, 0)}%</span></span>
+              </div>
+            )}
+            {sigilsPerHarvest > 1 && (
+              <div className={styles.bonusItem} title="From Harvest Offerings - Sigils from each manual harvest, self-harvests included">
+                <InlineIcon src={ICON_SIGIL} size={18} className={styles.bonusIcon} />
+                <span className={styles.bonusText}>Sigils per harvest: <span className={styles.bonusValue}>{sigilsPerHarvest}</span></span>
               </div>
             )}
             {machineSpeed > 0 && (

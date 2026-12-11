@@ -5,20 +5,30 @@ Grow, harvest, preserve, and profit—build your farming empire one plot at a ti
 
 Farm Idle Game is a relaxing and strategic idle clicker. Plant and harvest crops, can them into preserved goods, keep bees, join a guild, expand your farm and start a new Legacy for bigger rewards. Four seasonal events run on real dates, each with its own farm and currency, and the farm keeps growing while you're away. Nearly every image is cozy 32×32 pixel art.
 
-## ✨ Latest Updates (v0.17.0)
-### 🍉 The Summer Watermelon Festival - Opens June 21
-- **The fourth seasonal event**: Grow watermelons, chill and carve them at the Juice Stand, and sell them at the Festival Grounds for Tickets
-- **Challenge Board**: Three challenges at once against Maggie Pickett, Earl Boone and the Vance Twins, who are also the County Fair's rivals now
-- **Seven achievements**: Including Summer Sun, a permanent +5% summer crop yield
+## ✨ Latest Updates (v0.18.0)
+### 🍓 Fruit in the Kitchen
+- **19 fruit recipes**: Jams, preserves, a compote, a chutney and a salsa, opened by the Growers' Fruit Cultivation. Three use Golden Honey and three mix fruit with vegetables
+- **Fruit filter**: The Kitchen gets a Fruit tab once they're open
 
-### 🌷 Archie's Gardener Outfit
-- **A spring look for Archie**: Earned with Regular Customers, 50 bunches sold at the Spring Market. Players who already have it can pick the outfit in Settings now
+### 🥫 Canning Pays Fairly
+- **Crops plus the cook's work**: A batch pays what its crops would sell for raw, plus the cook's work, so canning never pays less than selling
+- **Recipe tiers**: Complex recipes earn the cook's work ×3 and Gourmet recipes ×5
+- **Better Seeds by crop family**: Recipes use the average across your unlocked vegetables or fruits, so Honey Radish Medley no longer beats everything
 
-### 🛠️ Fixes
-- **Tree Farm buttons**: Harvest All and Plant All sit beside the title, as on the other events' patches
-- **Crop choice**: Each event's patch remembers the crop you picked, through tab switches and reloads
+### 🌱 A Stronger Growers Guild
+- **Wildflower Borders**: +5% crops from every harvest per level, up to +50%
+- **Harvest Offerings**: Up to 5 Sigils from each manual harvest
+- **Natural Purity**: Raw crops sell for 25% more. It was listed before, but the game never applied it
+
+### 🛠️ Other Changes
+- **Rush Batch**: Always 5 Wax Seals, however many batches are cooking
+- **Merchants at a Legacy**: Hostile Takeover can be kept and works in any guild; Head Hunters stays with the Merchants
+- **Larger Farm warning**: Buy Larger Farm asks first when the new farm would add no plots
+- **Toasts**: Tips and Archie's toast now close on their own
 
 ### Earlier Updates
+- **v0.17.1**: A larger farm opens its earned crops at once
+- **v0.17.0**: The Summer Watermelon Festival, Archie's Gardener Outfit, and steadier Tree Farm buttons and event crop choice
 - **v0.16.0**: The Spring Farmer's Market, the Tree Shop face lift, Soilbound Pact and guild mastery
 - **v0.15.0**: The Merchants Guild, Payroll, Hostile Takeover and Ferdinand the cat
 - **v0.14.0**: The Engineers Guild, the Cannery, Stanley the cat, smooth progress bars and a steadier header
@@ -47,7 +57,8 @@ Farm Idle Game is a relaxing and strategic idle clicker. Plant and harvest crops
 
 ### 🥫 Canning System (Unlocks at Farm Tier 3)
 - **Recipe Processing:** Turn raw crops into preserved goods worth more than their ingredients
-- **42 Recipes:** Simple, complex and gourmet recipes; 16 need Golden Honey, 2 jar honey alone once you buy Honey Jars, 10 Cellar recipes belong to the Preservers, and new ones unlock with canning experience
+- **Sale Price:** A batch pays what its crops would sell for raw, plus the cook's work: ×1 for Simple recipes, ×3 for Complex and ×5 for Gourmet. Better Seeds counts at the average across your unlocked vegetables or fruits
+- **61 Recipes:** Simple, complex and gourmet recipes; 19 need Golden Honey, 2 jar honey alone once you buy Honey Jars, 10 Cellar recipes belong to the Preservers, 19 fruit recipes open with Fruit Cultivation, and new ones unlock with canning experience
 - **The Kitchen:** The pantry shows your crops and honey, the stove shows every batch cooking, and the recipe book shows each recipe's ingredients, value and time
 - **Stove Slots:** Run up to 16 batches at once (upgradeable with Batch Canning)
 - **Automation:** The Canner starts a batch every 10 seconds, using the first recipe in your sort order that your stash covers
@@ -67,18 +78,18 @@ Farm Idle Game is a relaxing and strategic idle clicker. Plant and harvest crops
 - **Four Guilds:** Growers, Preservers, Engineers and Merchants, each with its own philosophy, bonuses and trade-offs
 - **Guild Tokens:** Before you commit, earn tokens from manual harvests (+1 each), canned goods (+1 per 5), batches of honey (+2 per batch) and auto harvests (+1 per 10)
 - **Sampling:** Try up to two starter upgrades from each guild before you choose; unspent tokens don't carry over when you join, and a guild's currency is earned only as a member. The Merchants' starters cost money instead of tokens
-- **Growers Guild:** Commit to earn Sigils from manual harvests and spend them on 8 guild upgrades, including Fruit Cultivation
-  - **Bonuses:** Extra crops on manual harvests, stronger bee pollination, and with Soilbound Pact, ripe crops that harvest themselves
+- **Growers Guild:** Commit to earn Sigils from manual harvests and spend them on 12 guild upgrades, including Fruit Cultivation and Wildflower Borders
+  - **Bonuses:** Raw crops sell for 25% more, extra crops and Sigils on manual harvests, stronger bee pollination, and with Soilbound Pact, ripe crops that harvest themselves
   - **Trade-offs:** Auto harvesters run 25% slower and canning pays 15% less
 - **Ritual Harvest:** With Ritual Circles, spend 5 Sigils to harvest every ready crop at once
-- **Preservers Guild:** Commit to earn Wax Seals from batches you start and spend them on 10 guild upgrades, including Cellar Recipes and the Pressure Canner
-  - **Bonuses:** Jars sell for 20% more, Recipe Mastery, Prize Jars and Rush Batch
+- **Preservers Guild:** Commit to earn Wax Seals from batches you start and spend them on 12 guild upgrades, including Cellar Recipes and the Pressure Canner
+  - **Bonuses:** Jars sell for 20% more, Recipe Mastery, Prize Jars and Rush Batch, which finishes every running batch for 5 Wax Seals
   - **Trade-offs:** Raw crops sell for 10% less, and Dunkin the Glutton raids the pantry
-- **Engineers Guild:** Commit to earn Gears from auto harvests, factory floor batches and Stanley, and spend them on 10 guild upgrades, including Bulk Purchasing and Night Shift
+- **Engineers Guild:** Commit to earn Gears from auto harvests, factory floor batches and Stanley, and spend them on 12 guild upgrades, including Bulk Purchasing and Night Shift
   - **Bonuses:** Every crop gets a faster Auto Harvester with full rewards, batches run 30% faster, and the Kitchen becomes the Cannery
   - **Trade-offs:** No manual harvests or canning, crops sell for 15% less and jars for 25% less, and the bees make 25% less honey
 - **Tune-Up:** Click Stanley the cat when he visits, and every machine runs twice as fast for a minute
-- **Merchants Guild:** Commit to spend money on 10 guild upgrades, including Wholesale, Additives and Hostile Takeover
+- **Merchants Guild:** Commit to spend money on 12 guild upgrades, including Wholesale, Additives and Hostile Takeover
   - **Bonuses:** Crops and jars sell for 15% more, Payroll lays off or rehires every auto-buyer at once, and Ferdinand brings Hot Tips
   - **Trade-off:** Knowledge from harvests and canning is 15% lower
 - **Hot Tip:** Click Ferdinand the cat when he visits, and crops and jars sell for double for a minute
@@ -87,7 +98,7 @@ Farm Idle Game is a relaxing and strategic idle clicker. Plant and harvest crops
 
 ### 🏆 Progression Systems
 - **Experience Unlocking:** Gain experience from harvesting to unlock crops in sequence
-- **Farm Expansion:** Buy a larger farm for more max plots (+1 per 100 experience, up to double); crops and upgrades reset, but you keep your knowledge and leftover money
+- **Farm Expansion:** Buy a larger farm for more max plots (+1 per 100 experience, up to double); crops and upgrades reset, but you keep your knowledge and leftover money. If the new farm would add no plots, the game asks first
 - **Knowledge:** Earn knowledge from harvesting and canning to buy upgrades
 - **Farm Tiers:** Each tier adds knowledge to every harvest, starts you with more experience, and opens new systems: Canning at Tier 3, Bees at Tier 4, Guilds at Tier 5
 
@@ -168,7 +179,7 @@ Farm Idle Game is a relaxing and strategic idle clicker. Plant and harvest crops
 #### Canning Upgrades (Canning Tab)
 
 - **Quick Hands:** Reduces canning time by 5% per level
-- **Family Recipe:** Increases the sale price of canned goods by 10% per level
+- **Family Recipe:** Raises the cook's work on every batch by 10% per level
 - **Heirloom Touch:** Chance to get bonus canned goods from a batch
 - **Batch Canning:** Adds processing slots to run more recipes at once
 

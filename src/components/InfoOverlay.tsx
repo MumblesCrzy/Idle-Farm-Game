@@ -556,11 +556,15 @@ const InfoOverlay: FC<InfoOverlayProps> = memo(({
 
                 <h5><InlineIcon src={ICON_MILESTONE} size={18} gap={4} /> How Canning Works:</h5>
                 <ul>
-                  <li><strong>Recipes:</strong> Each recipe needs certain vegetables, and honey recipes need honey too</li>
+                  <li><strong>Recipes:</strong> Each recipe needs certain crops, and honey recipes need honey too</li>
+                  <li><strong>Sale Price:</strong> A batch pays what its crops would sell for raw, plus the cook's work, so canning never loses money. The cook's work is the profit, and every bonus below multiplies it</li>
+                  <li><strong>Recipe Tiers:</strong> Simple recipes take up to 2 crops, Complex 3 or 4, and Gourmet 5 or more. Complex recipes earn 3× the cook's work and Gourmet recipes 5×</li>
+                  <li><strong>Better Seeds:</strong> The cook's work grows ×1.25 per level of the average Better Seeds level across your unlocked vegetables, or ×1.5 with Heirloom Seeds. Fruit recipes use your unlocked fruits instead, and in a recipe with both, each crop counts at its own family's average. Recipes without crops get no bonus</li>
+                  <li><strong>Fruit Recipes:</strong> The Growers' Fruit Cultivation adds 19 recipes, from Strawberry Jam to Watermelon Cucumber Relish, with their own Fruit filter</li>
                   <li><strong>Honey Jars:</strong> With Honey Jars from the Bees tab, the Kitchen can honey alone: a Jar of Honey or a Jar of Golden Honey</li>
                   <li><strong>Batches:</strong> A batch cooks on one stove slot for a while, then its jars sell on their own</li>
                   <li><strong>More Recipes:</strong> Canning experience opens new recipes; some need honey collected or an achievement</li>
-                  <li><strong>Rewards:</strong> 2 knowledge and 10 canning experience per vegetable, and a recipe of honey alone counts as one; Canner batches give a tenth</li>
+                  <li><strong>Rewards:</strong> 2 knowledge and 10 canning experience per crop, and a recipe of honey alone counts as one; Canner batches give a tenth</li>
                 </ul>
 
                 <h5><InlineIcon src={ICON_RECIPE} size={18} gap={4} /> The Kitchen:</h5>
@@ -621,11 +625,12 @@ const InfoOverlay: FC<InfoOverlayProps> = memo(({
 
                 <h5><InlineIcon src={GUILD_GROWERS} size={18} gap={4} /> Growers Guild:</h5>
                 <ul>
-                  <li><strong>Sigils <InlineIcon src={ICON_SIGIL} size={14} gap={2} />:</strong> 1 per manual harvest, and per Blessed Crop</li>
-                  <li><strong>Bonuses:</strong> +1 crop on manual harvests and stronger bee pollination</li>
+                  <li><strong>Sigils <InlineIcon src={ICON_SIGIL} size={14} gap={2} />:</strong> 1 per manual harvest, self-harvests included, and 1 more per level of Harvest Offerings, up to 5</li>
+                  <li><strong>Bonuses:</strong> +1 crop on manual harvests, raw crops sell for 25% more (Natural Purity), and 5% more crops from every harvest (Pollen Harmony)</li>
+                  <li><strong>Wildflower Borders:</strong> 5% more crops from every harvest per level, up to 50%, auto harvests too</li>
                   <li><strong>Trade-offs:</strong> Auto harvesters run 25% slower and canning pays 15% less</li>
                   <li><strong>Ritual Harvest:</strong> With Ritual Circles, spend 5 Sigils to harvest every ready crop</li>
-                  <li><strong>Fruit Cultivation:</strong> Opens 10 fruit crops</li>
+                  <li><strong>Fruit Cultivation:</strong> Opens 10 fruit crops and 19 fruit recipes in the Kitchen</li>
                 </ul>
 
                 <h5><InlineIcon src={GUILD_PRESERVERS} size={18} gap={4} /> Preservers Guild:</h5>
@@ -637,7 +642,7 @@ const InfoOverlay: FC<InfoOverlayProps> = memo(({
                   <li><strong>Pressure Canner:</strong> Every batch makes one more jar per level, up to 6</li>
                   <li><strong>Family Cookbook:</strong> A recipe made 25, 100 and 500 times sells for 10%, 25% and 50% more; ribbons on the recipe show it</li>
                   <li><strong>Seal of Quality:</strong> Some batches come out as Prize Jars, worth double, plus an extra Wax Seal on batches you start</li>
-                  <li><strong>Rush Batch:</strong> Spend 1 Wax Seal per running batch, at least 5, to finish them all now</li>
+                  <li><strong>Rush Batch:</strong> Spend 5 Wax Seals to finish every running batch now, however many are cooking</li>
                   <li><strong>More:</strong> Cellar Aging, Copper Kettles, Honey Glaze, Trusted Apprentice and Pantry Lock</li>
                 </ul>
 
@@ -681,8 +686,8 @@ const InfoOverlay: FC<InfoOverlayProps> = memo(({
                   <li><strong>Selling:</strong> Haggling and Shrewd Bargaining raise crop prices, Price Gouging raises jar prices, and Bulk Deals pays more on a sale of 100 crops or more</li>
                   <li><strong>Wholesale:</strong> Crop upgrades cost 2% less per level, up to 20%, bought by you or by the auto-buyers</li>
                   <li><strong>Trade Routes:</strong> The Merchant sells every 25, 20, 15 or 10 days instead of 30</li>
-                  <li><strong>Additives:</strong> Every recipe needs one fewer of each crop, never fewer than 1, and the jars sell for the same</li>
-                  <li><strong>Hostile Takeover:</strong> Buy the larger farm for ten times its price and keep everything: crops, stash, upgrades, auto-buyers, experience and farm upgrades</li>
+                  <li><strong>Additives:</strong> Every recipe needs one fewer of each crop, never fewer than 1, and the profit stays the same</li>
+                  <li><strong>Hostile Takeover:</strong> Buy the larger farm for ten times its price and keep everything: crops, stash, upgrades, auto-buyers, experience and farm upgrades. Keep it at a Legacy and it works in any guild</li>
                   <li><strong>More:</strong> Head Hunters halves the cost of rehiring, Futures lets the Merchant sell while you're away, and Golden Parachute carries a tenth of your money into the next Legacy</li>
                 </ul>
 
@@ -699,7 +704,7 @@ const InfoOverlay: FC<InfoOverlayProps> = memo(({
                   <li><strong>What it is:</strong> From Farm Tier 6, a guild member can end their Legacy from the Guilds tab. The farm starts over at Tier 1, and the guild's benefits carry on</li>
                   <li><strong>Kept levels:</strong> Half the levels bought this Legacy in your guild's upgrades, rounded down, added to what you kept before. An upgrade you bought up to its max always keeps at least one level, so kept levels can reach the max. They work at full strength in any guild, and count toward the max level</li>
                   <li><strong>Guild mastery:</strong> Max out a guild for Guild Master. Keep a guild at its max through every Legacy, all its leveled upgrades kept at their max and its unlocks kept, for Rooted, then two guilds, three, and all four for Evergreen Legacy, the final achievement. Upgrades that stay with their guild don't count</li>
-                  <li><strong>Kept unlock:</strong> One one-time upgrade of your guild, kept for good. Ritual Circles and Rush Batch stay with their guilds, since their abilities spend guild currency, and so does Overclock, since Stanley visits only Engineers. Hostile Takeover and Insider Trading stay with the Merchants too: a Legacy can't end the larger farm's reset for good, and Ferdinand visits members only</li>
+                  <li><strong>Kept unlock:</strong> One one-time upgrade of your guild, kept for good. Ritual Circles and Rush Batch stay with their guilds, since their abilities spend guild currency, and so does Overclock, since Stanley visits only Engineers. Head Hunters and Insider Trading stay with the Merchants too: Payroll is for members, and Ferdinand visits members only</li>
                   <li><strong>Kept achievements:</strong> Special and hidden ones, with the bonuses and outfits they grant. The rest can be earned again</li>
                   <li><strong>Kept events:</strong> Pumpkin Rush and Christmas Tree Shop progress is untouched</li>
                   <li><strong>Back to the start:</strong> Money, knowledge, experience, crops, canning, bees, achievements, guild membership and currency. You choose a guild again at Farm Tier 5, the same one or another. Golden Parachute carries a tenth of your money over</li>

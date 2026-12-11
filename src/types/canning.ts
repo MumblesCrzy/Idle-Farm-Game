@@ -25,7 +25,7 @@ export type Recipe = {
   baseSalePrice: number; // Original sale price (for upgrade calculations)
   experienceRequired: number; // Experience needed to unlock this recipe
   requiredAchievementId?: string; // Achievement ID that must be unlocked to unlock this recipe
-  requiredGuildUpgrade?: string; // Guild upgrade that must be owned for the recipe to appear (Cellar recipes)
+  requiredGuildUpgrade?: string; // Guild upgrade that must be owned for the recipe to appear (Cellar and fruit recipes)
   requiredBeeUpgrade?: string; // Bee upgrade that must be owned for the recipe to appear (the honey jars)
   unlocked: boolean; // Whether player has unlocked this recipe
   timesCompleted: number; // Track how many times player has made this recipe

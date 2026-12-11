@@ -11,7 +11,8 @@ import type { RecipeFilter, RecipeSort } from '../types/game';
 import type { GuildState } from '../types/guilds';
 import { formatNumber } from '../utils/gameCalculations';
 import { getGuildCanningTimeMultiplier, getJarsPerBatch, getRecipeMasteryBonus, hasAdditives } from '../utils/guildCalculations';
-import { filterRecipesByCategory, getEffectiveSalePrice, sortRecipesByPreference, type RecipeValueContext } from '../utils/recipeHelpers';
+import { CELLAR_RECIPES_UPGRADE, FRUIT_RECIPES_UPGRADE, filterRecipesByCategory, getEffectiveSalePrice, sortRecipesByPreference, type RecipeValueContext } from '../utils/recipeHelpers';
+import { RECIPE_TIER_MULTIPLIERS } from '../utils/canningSimulation';
 import { RIBBON_FIRST, RIBBON_SECOND, RIBBON_THIRD } from '../config/assetPaths';
 import styles from './CanningPanel.module.css';
 
@@ -35,14 +36,18 @@ interface CanningPanelProps {
   onCanMakeOnlyChange: (value: boolean) => void;
 }
 
-const FILTERS: Array<{ id: RecipeFilter; label: string }> = [
+const FILTERS: Array<{ id: RecipeFilter; label: string; title?: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'simple', label: 'Simple' },
-  { id: 'complex', label: 'Complex' },
-  { id: 'gourmet', label: 'Gourmet' },
+  { id: 'simple', label: 'Simple', title: 'Recipes with up to 2 crops' },
+  { id: 'complex', label: 'Complex', title: 'Recipes with 3 or 4 crops. They earn ' + RECIPE_TIER_MULTIPLIERS.complex + "× the cook's work" },
+  { id: 'gourmet', label: 'Gourmet', title: 'Recipes with 5 or more crops. They earn ' + RECIPE_TIER_MULTIPLIERS.gourmet + "× the cook's work" },
   { id: 'honey', label: 'Honey' },
+  { id: 'fruit', label: 'Fruit' },
   { id: 'cellar', label: 'Cellar' }
 ];
+
+/** Filters that show only once their guild upgrade opens their recipes */
+const GATED_FILTERS: Partial<Record<RecipeFilter, string>> = { fruit: FRUIT_RECIPES_UPGRADE, cellar: CELLAR_RECIPES_UPGRADE };
 
 /** Recipe Mastery ribbons from the Family Cookbook, by the value they add */
 const MASTERY_RIBBONS: Record<number, { image: string; label: string }> = {
@@ -100,10 +105,11 @@ const CanningPanel: FC<CanningPanelProps> = memo(({
   }, [onStartCanning]);
 
   const stoveFull = canningState.activeProcesses.length >= canningState.maxSimultaneousProcesses;
-  // The Cellar filter shows once the Cellar recipes are open
-  const filters = canningState.recipes.some(recipe => !!recipe.requiredGuildUpgrade)
-    ? FILTERS
-    : FILTERS.filter(filter => filter.id !== 'cellar');
+  // The Fruit and Cellar filters show once their recipes are open
+  const filters = FILTERS.filter(filter => {
+    const gate = GATED_FILTERS[filter.id];
+    return !gate || canningState.recipes.some(recipe => recipe.requiredGuildUpgrade === gate);
+  });
 
   if (!canningState.recipes.some(recipe => recipe.unlocked)) {
     return (
@@ -133,6 +139,7 @@ const CanningPanel: FC<CanningPanelProps> = memo(({
               type="button"
               className={styles.filter}
               aria-pressed={recipeFilter === filter.id}
+              title={filter.title}
               onClick={() => onRecipeFilterChange(filter.id)}
             >
               {filter.label}
